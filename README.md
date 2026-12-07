@@ -1,7 +1,7 @@
 # 🎄 圣诞秘密邮局 — 圣诞匿名送礼网站
 
 > 最后更新：2026-12-07 ｜ 聚会日期：2026-12-25（朋友聚会，5~15 人）｜ 目标开放拆信：2026-12-15 ~ 12-18
-> 当前阶段：**Milestone 1 已完成**，准备进入 Milestone 2（8 题问卷 + OpenCode DeepSeek v4.1 Flash 画像生成 + 审阅派发 + 匿名小纸条）
+> 当前阶段：**Milestone 2 已完成**，准备进入 Milestone 3（Gemini Neon 主导复古牛皮纸圣诞邮局手账美术与全套手机 UI）
 
 ---
 
@@ -41,9 +41,9 @@
 - **终稿产品、视觉与技术策划**：[docs/SPEC.md](./docs/SPEC.md)
 - **工作流与质检基建**：[AGENTS.md](./AGENTS.md)、[.agents/agents/verifier.md](./.agents/agents/verifier.md) 与本地 Git 初始化
 - **Milestone 1（工程骨架与安全底座）**：Next.js + SQLite Schema + scrypt/HMAC-SHA256 会话认证 + 匿名隔离服务 + 邮局长成员/配对 API + 单元测试
+- **Milestone 2（问卷、AI 画像与小纸条后端）**：8 题问卷校验、OpenCode DeepSeek v4.1 Flash 画像生成与 PII 实名扫描、邮局长审阅与批量派发、线下对照表、匿名小纸条一问一答及越权防护测试
 
 ### ⬜ 下一步待办
-- [ ] Milestone 2：接入 `.env.local` 中的 OpenCode API Key，实现 8 题问卷接口、DeepSeek v4.1 Flash 画像生成与 PII 扫描、审阅派发、匿名小纸条接口
 - [ ] Milestone 3（Neon 主导）：复古牛皮纸手账 Design System 与全套手机端 UI 页面
 - [ ] Milestone 4：自有服务器 HTTPS 部署、微信真机实测与发号上线
 

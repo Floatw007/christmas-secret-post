@@ -1,3 +1,204 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --paper-kraft: #E8DCC8;
+  --paper-kraft-deep: #DAC7A8;
+  --paper-cream: #FAF4E8;
+  --xmas-red: #9E2A2B;
+  --xmas-red-soft: #F6E2E0;
+  --pine-green: #1F3D2B;
+  --pine-soft: #DCE6DF;
+  --foil-gold: #C89B3C;
+  --foil-gold-soft: #F3E7C6;
+  --ink-brown: #3D2B1F;
+  --ink-muted: #7A6352;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: #172B1F;
+  color: var(--ink-brown);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Desktop cozy pine desk mat around the mobile scrapbook frame */
+.pine-desk-bg {
+  background-color: #172B1F;
+  background-image:
+    radial-gradient(rgba(200, 155, 60, 0.12) 1px, transparent 1px),
+    radial-gradient(circle at 50% 0%, rgba(46, 90, 68, 0.45), rgba(15, 31, 22, 0.92));
+  background-size: 22px 22px, 100% 100%;
+}
+
+/* Kraft paper surface with gentle warm grain */
+.kraft-paper-surface {
+  background-color: var(--paper-kraft);
+  background-image:
+    radial-gradient(rgba(122, 99, 82, 0.08) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(255, 248, 231, 0.28) 0.75px, transparent 0.75px),
+    linear-gradient(180deg, rgba(250, 244, 232, 0.24) 0%, rgba(218, 199, 168, 0.16) 100%);
+  background-size: 18px 18px, 24px 24px, 100% 100%;
+  background-position: 0 0, 9px 11px, 0 0;
+}
+
+/* Vintage Christmas airmail trim stripe */
+.airmail-stripe {
+  height: 7px;
+  background: repeating-linear-gradient(
+    -45deg,
+    #9E2A2B 0px,
+    #9E2A2B 10px,
+    #FAF4E8 10px,
+    #FAF4E8 16px,
+    #1F3D2B 16px,
+    #1F3D2B 26px,
+    #FAF4E8 26px,
+    #FAF4E8 32px
+  );
+  opacity: 0.85;
+}
+
+/* Lined journal paper for handwritten short answers & bio */
+.journal-lined {
+  background-color: var(--paper-cream);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 29px,
+    rgba(200, 155, 60, 0.2) 29px,
+    rgba(200, 155, 60, 0.2) 30px
+  );
+  line-height: 30px;
+}
+
+/* Stamp perforated card border */
+.stamp-border {
+  border: 1.5px dashed rgba(122, 99, 82, 0.42);
+}
+
+/* Washi tape decorative patterns */
+.washi-plaid {
+  background-color: rgba(158, 42, 43, 0.78);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(250, 244, 232, 0.26) 0 4px, transparent 4px 10px),
+    repeating-linear-gradient(0deg, rgba(31, 61, 43, 0.24) 0 4px, transparent 4px 10px);
+}
+
+.washi-pine {
+  background-color: rgba(31, 61, 43, 0.76);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(250, 244, 232, 0.16) 0 3px,
+    transparent 3px 9px
+  );
+}
+
+.washi-gold {
+  background-color: rgba(200, 155, 60, 0.56);
+  background-image: radial-gradient(rgba(250, 244, 232, 0.72) 1.2px, transparent 1.2px);
+  background-size: 9px 9px;
+}
+
+/* Decorative script / serif display helper (zero external font hang in WeChat) */
+.font-festive {
+  font-family: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
+  letter-spacing: 0.04em;
+}
+
+.font-journal {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", "PingFang SC", serif;
+}
+
+/* Lightweight single-element layered CSS snowfall */
+@keyframes snowfall-drift {
+  0% {
+    background-position: 0px 0px, 0px 0px, 0px 0px;
+  }
+  100% {
+    background-position: 80px 360px, -60px 260px, 40px 180px;
+  }
+}
+
+.css-snow-layer {
+  pointer-events: none;
+  background-image:
+    radial-gradient(2.2px 2.2px at 18% 12%, rgba(255, 250, 240, 0.85) 50%, transparent 100%),
+    radial-gradient(1.8px 1.8px at 72% 24%, rgba(255, 250, 240, 0.75) 50%, transparent 100%),
+    radial-gradient(2.5px 2.5px at 42% 62%, rgba(255, 250, 240, 0.7) 50%, transparent 100%),
+    radial-gradient(1.5px 1.5px at 85% 78%, rgba(255, 250, 240, 0.75) 50%, transparent 100%),
+    radial-gradient(2px 2px at 12% 84%, rgba(255, 250, 240, 0.65) 50%, transparent 100%);
+  background-size: 220px 260px, 180px 220px, 150px 180px;
+  animation: snowfall-drift 18s linear infinite;
+}
+
+.css-snow-burst {
+  animation-duration: 3.5s;
+  opacity: 0.95;
+}
+
+@keyframes seal-breathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(200, 155, 60, 0.42), 0 8px 18px rgba(31, 61, 43, 0.34);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow: 0 0 0 11px rgba(200, 155, 60, 0), 0 10px 22px rgba(31, 61, 43, 0.4);
+  }
+}
+
+.wax-seal-breathe {
+  animation: seal-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes letter-rise {
+  0% {
+    transform: translateY(34px) scale(0.95);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-letter-rise {
+  animation: letter-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sparkle-fall {
+  0% {
+    transform: translateY(-10px) rotate(0deg) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(90px) rotate(160deg) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.animate-sparkle {
+  animation: sparkle-fall 1.3s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .css-snow-layer,
+  .wax-seal-breathe,
+  .animate-letter-rise,
+  .animate-sparkle {
+    animation: none !important;
+  }
+}
