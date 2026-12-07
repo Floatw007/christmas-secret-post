@@ -41,49 +41,39 @@ stateDiagram-v2
 
 > **治理红线**：本章所有视觉规范、色值、纹理、手账拟物组件、插画贴纸与页面交互动效均由 **Gemini Neon** 负责设计与制作，开发阶段其他模型严禁擅自更改美术风格或用通用深色/后台模板替代。
 
-### 2.1 美术气质与参考锚点（源自 `圣诞主题设计资源大全.md`）
-- **关键词**：复古牛皮纸圣诞邮局 × 可爱温馨手账本 × 移动端轻巧仪式感。
-- **三大参考锚点**：
-  1. **移动端暖色插画节奏**：[Holiday App Design (Dribbble)](https://dribbble.com/shots/14374293-Holiday-App-Design)（4.1 节）+ [Secret Santa Christmas Landing Page](https://www.figma.com/community/file/1184022484870213132/secret-santa-christmas-landing-page-completed)（4.3 节）——手机竖屏舒适留白与温暖卡片排布。
-  2. **手作角色与派对温度**：[GNOME'S CHRISTMAS PARTY (LCDC Seoul)](https://gnomes-xmas.lcdc-seoul.com/)（1.2 节）+ [Icons8 Pastel 圣诞图标](https://icons8.com/icons/set/christmas)（3.3 节）——可爱小精灵/姜饼人/驯鹿邮差贴纸，平衡“复古牛皮纸”的年代感，让画面保持**可爱和温馨**。
-  3. **纸张肌理与轻量雪效**：[Transparent Textures](https://www.transparenttextures.com/)（3.7 节）+ [Mountains of Christmas](https://fonts.google.com/specimen/Mountains+of+Christmas)（3.4 节）+ [One element CSS Snow](https://codepen.io/keithclark/pen/DjXzBw) / [Snow Globe: shake your phone](https://codepen.io/fluritheme/pen/NPjedep)（2.1 节）。
+### 2.1 美术气质与视觉升级（v2 明快雪夜灯火村）
+- **视觉升级（v2 · 已定稿）**：从早期复古牛皮纸升级为参考 [Google Santa Tracker](https://santatracker.google.com/) 的**「明快雪夜灯火村 · 立体圣诞大信封 + 内藏手账明信片」**；
+  - **视觉元素定稿（元素方案 1 · 扁平几何明快风）**：双色赛璐璐光影的圣诞老人与驯鹿雪橇、雀斑红鼻趴边小驯鹿、红绿白糖果条纹内衬 + 流线金色丝带与树形火漆大信封、雪松小屋彩灯，以及 4 枚白边圆形贴纸（雪球、姜饼人、冬日邮票、金丝带礼盒）。
+  - **字体体系定稿（字体方案 B · 温暖手写手账体）**：本地自托管开源字体 `Long Cang`（龙藏手写标题体）+ `LXGW WenKai Lite`（霞鹜文楷轻量切片，Regular + Bold）+ `Patrick Hand`（手写英文与倒计时数字），由 Next.js 打包本地静态切片提供，**零外部 Google Fonts CDN 请求**，微信内置浏览器首屏秒开，并挂载全局 `<MotionConfig reducedMotion="user">` 尊重系统减弱动态效果设置。
+- **关键词**：明快雪夜灯火 × 自由活动圣诞老人与驯鹿活场景 × 立体 3D 圣诞大信封 × 可抽出手账明信片。
 
 ### 2.2 移动端专属视口规范
 - **全站仅做手机竖屏页面**：设计基准 `390 × 844`，适配范围 `360px ~ 430px`，兼容 iOS Safari / 微信内置浏览器安全区（`env(safe-area-inset-top)` / `env(safe-area-inset-bottom)`）。
-- **桌面端兼容方式**：不单独设计桌面端布局；当在电脑浏览器打开时，外层铺深松木绿纹理底色（`#172B1F`），中间以 `max-w-[430px] min-h-dvh mx-auto shadow-2xl` 居中呈现一本完整的手账画幅。
+- **桌面端兼容方式**：外层铺设深蓝星夜（`#0B1D40`）背景，中间以 `max-w-[430px] min-h-dvh mx-auto shadow-2xl` 居中呈现完整的移动端星夜雪村舞台。
 
-### 2.3 Design Tokens（色彩、字体与材质）
+### 2.3 Design Tokens（核心色板与字体）
 
 | Token | 色值 | 语义与使用规范 |
 |---|---|---|
-| `--paper-kraft` | `#E8DCC8` | 全局主底色：浅复古牛皮纸，温暖柔和不刺眼 |
-| `--paper-kraft-deep` | `#DAC7A8` | 信封折页、页脚托盘、分割区块底色 |
-| `--paper-cream` | `#FAF4E8` | 手账内页便签卡（正文与问卷填写区，确保手机端高对比度清晰阅读） |
-| `--xmas-red` | `#9E2A2B` | 圣诞深红：主装饰、避雷警示条、邮戳、未拆封提醒 |
-| `--xmas-red-soft` | `#F6E2E0` | 避雷卡浅红底、高亮贴纸柔底 |
-| `--pine-green` | `#1F3D2B` | 墨绿火漆印：主操作按钮、已认证邮戳、核心状态徽章 |
-| `--pine-soft` | `#DCE6DF` | 已完成状态浅绿贴纸底 |
-| `--foil-gold` | `#C89B3C` | 烫金点缀：信封边框、星芒、代号铭牌、选中态描边 |
-| `--foil-gold-soft` | `#F3E7C6` | 烫金浅底、小纸条邮票底色 |
-| `--ink-brown` | `#3D2B1F` | 主正文墨水色（深暖咖，比纯黑更贴合手账纸面） |
-| `--ink-muted` | `#7A6352` | 次要说明文字、邮戳日期、占位提示 |
+| `night-deep` | `#0D2149` / `#0B1D40` | 桌面端外围深蓝星夜底色 |
+| `night-sky` | `#133470` → `#2B6EC9` | 移动端主场景：明快宝蓝星夜渐变 |
+| `snow-hill` | `#EFF7FF` / `#D6EBFF` | 底部雪坡剪影与远景雪村 |
+| `card-snow` | `#FFFFFF` | 主体纯白果冻明信片（圆润 `rounded-3xl` + 轻立体阴影） |
+| `card-cream` | `#FFFDF5` | 手写信纸与 AI 档案奶白底 |
+| `santa-red` | `#E63946` | 亮圣诞红大信封、主行动按钮、帽檐 |
+| `holly-green` | `#16A36E` | 明快翠松绿：完成状态、重点贴纸与辅按钮 |
+| `star-gold` | `#FFCA3A` | 暖灯星光金：顶部彩灯串、发光封口、星光拖尾 |
+| `berry-coral` | `#FF5D6C` | 避雷珊瑚红：避雷便利贴、未读跳动徽章 |
+| `ink-navy` | `#1B2A4A` | 绘本藏青字：清晰通透的主正文颜色 |
 
-- **字体策略**：
-  - 英文/数字节日装饰字：`Mountains of Christmas`（Google Fonts, SIL OFL，用于 `Merry Christmas`、编号、邮戳日期、倒计时数字）。
-  - 中文手账标题字：优先 `LXGW WenKai`（霞鹜文楷）子集或系统温润衬线/圆体回退（确保移动端首屏字体包轻量化，不阻塞渲染）。
-  - 中文正文：清晰易读系统无衬线字体栈（`-apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif`），正文字号不小于 `14px`，行高 `1.65`。
+- **字体策略（零外部阻塞 CDN）**：零外部 Google Fonts 请求，确保微信内置浏览器秒开不挂起，同时全局挂载 `<MotionConfig reducedMotion="user">` 尊重系统减弱动态效果设置。
 
-### 2.4 手账核心拟物组件库（全 CSS + 轻量内联 SVG）
-1. **`PaperCanvas`**：牛皮纸底色 + 极低透明度内联 SVG 细颗粒噪点纹理（`opacity: 0.04`）+ 顶部柔和飘雪层（纯 CSS 单元素渐变雪效，尊重 `prefers-reduced-motion`）。
-2. **`WashiTape`**：半透明斜贴和纸胶带装饰条（红白圣诞格纹、松枝绿、烫金小星星 3 款），贴在米白便签卡四角或顶部中央。
-3. **`StampCard`**：带齿孔边缘或虚线邮票边框的米白便签卡片，配柔和暖咖阴影（`0 6px 18px rgba(61, 43, 31, 0.08)`）。
-4. **`WaxSealButton`**：拟物墨绿/深红不规则圆形火漆印章按钮，内置微浮雕星芒/圣诞树 SVG，点击带弹性按压动效。
-5. **`EnvelopeReveal`（拆密信核心仪式组件）**：
-   - 未拆封态：复古牛皮纸信封 + 烫金收件人圣诞代号火漆封口 + 轻呼吸光晕 + 提示“轻点墨绿火漆印，拆开神秘来信”；
-   - 拆封动效：火漆印轻震淡出 → 信封上翻盖 3D 展开 → 米白手账档案卡上滑抽出 + 轻量节日纸屑/雪花撒落；
-   - 已拆封态：直接展示档案卡，顶部保留精致火漆邮戳徽章与“重温拆信动画”小按钮。
-6. **`PostageNoteCard`（匿名小纸条邮票卡）**：展示剩余 2 枚邮票图标，每条问题盖上「秘密邮局 · 已寄出 / 已回信」圆邮戳。
-7. **摇一摇彩蛋**：可选支持手机摇晃触发一阵温暖小雪（iOS 兼容降级，不支持或拒绝权限时点击顶部雪花徽章也可触发）。
+### 2.4 灵动动效与核心互动组件（`framer-motion` + `canvas-confetti`）
+1. **顶部闪烁彩灯与星夜雪村**：`ChristmasLightsBar`（顶部可点击晃动发光彩灯串）+ `TwinklingSkyLayer`（星夜闪烁星点、发光弯月与雪坡亮灯小屋剪影）+ 多层轻盈飘雪（支持摇一摇或点击雪花按钮触发 `burstSnowFlurry`）。
+2. **`/login` 封面活场景大信封**：空中自由巡航圣诞老人驯鹿雪橇（`FlyingSantaSleigh`）+ 趴在信封边缘眨眼小驯鹿（`PeekingReindeer`）与挥手小圣诞老人（`PeekingMiniSanta`），均支持点击弹出气泡与指尖星光彩蛋；点击中央发光封口 3D 翻盖露红白条纹内衬、绽放星雪彩屑（`burstEnvelopeCelebration`）并滑出雪白登录卡片（支持随时合上信封重播）。
+3. **打开的圣诞信封桌面（`/`）**：顶部可点按摇晃雪球下雪的代号与 12.25 倒计时卡 + 中部 3 张可抽出主题明信片（许愿卡 / 神秘来信 / 小纸条）+ `layoutId="active-nav-pill"` 滑动胶囊底栏。
+4. **迷你雪橇滑卡问卷（`/wishlist`）**：8 题左右滑卡手账本配随进度滑动的迷你圣诞雪橇图标，提交成功触发星雪庆祝。
+5. **升级版 3D 大信封拆信与 AI 档案明信片（`/recipient`）**：`EnvelopeReveal` 采用 3D `rotateX` 翻盖与条纹内衬，拆开后呈现明信片式 AI 档案、珊瑚红避雷便利贴与 2 枚邮票槽位追问区。
 
 ---
 

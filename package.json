@@ -12,7 +12,12 @@
     "seed:admin": "tsx src/lib/db/seed-admin.ts"
   },
   "dependencies": {
+    "@fontsource/long-cang": "^5.3.1",
+    "@fontsource/patrick-hand": "^5.3.1",
     "better-sqlite3": "^11.9.1",
+    "canvas-confetti": "^1.9.4",
+    "framer-motion": "^15.0.1",
+    "lxgw-wenkai-lite-webfont": "^1.7.0",
     "next": "^15.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -21,6 +26,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.1",
     "@types/better-sqlite3": "^7.6.13",
+    "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^22.14.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
