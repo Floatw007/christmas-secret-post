@@ -45,6 +45,8 @@ const config: Config = {
         jelly: '0 10px 26px rgba(13, 33, 73, 0.16), 0 3px 0 rgba(190, 214, 245, 0.9)',
         'jelly-sm': '0 4px 12px rgba(13, 33, 73, 0.12)',
         envelope: '0 20px 44px rgba(8, 22, 54, 0.38)',
+        'envelope-3d': '0 6px 0 #A51C2A, 0 24px 44px rgba(8, 22, 54, 0.42)',
+        'tag-3d': '0 3px 0 rgba(140, 22, 34, 0.45)',
         'bulb-glow': '0 0 14px rgba(255, 202, 58, 0.85)',
         scrapbook: '0 10px 26px rgba(13, 33, 73, 0.16)',
         'scrapbook-sm': '0 4px 12px rgba(13, 33, 73, 0.12)',

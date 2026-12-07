@@ -12,6 +12,36 @@ import {
 } from '@/components/winter/SantaVillageScene';
 import { burstEnvelopeCelebration } from '@/lib/confetti';
 
+function ChristmasCountdown() {
+  const [days, setDays] = useState<number | null>(null);
+
+  useEffect(() => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const christmas = new Date(now.getFullYear(), 11, 25);
+    setDays(Math.round((christmas.getTime() - today.getTime()) / 86_400_000));
+  }, []);
+
+  if (days === null) return <div className="h-[42px]" aria-hidden="true" />;
+
+  return (
+    <div className="inline-flex items-center gap-2 rounded-full border border-dashed border-white/45 bg-night-deep/35 px-4 py-1.5 text-[13px] font-medium text-white/90 backdrop-blur-sm">
+      <span aria-hidden="true">🎄</span>
+      {days > 0 ? (
+        <span>
+          距离 12·25 圣诞派对还有
+          <span className="mx-1.5 font-handwriting text-[24px] leading-none text-star-gold">{days}</span>
+          天
+        </span>
+      ) : days === 0 ? (
+        <span>今天就是圣诞派对，记得带上礼物！</span>
+      ) : (
+        <span>圣诞快乐！愿这份温暖一直都在</span>
+      )}
+    </div>
+  );
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [envelopeOpen, setEnvelopeOpen] = useState(false);
@@ -67,7 +97,7 @@ export default function LoginPage() {
 
   return (
     <MobileShell showNav={false} showVillage={true}>
-      <div className="flex min-h-[86dvh] flex-col justify-between pb-4 pt-1">
+      <div className="flex min-h-[calc(100dvh-86px)] flex-col pb-[76px] pt-1">
         {/* Top Living Sky Stage: Free-roaming Santa & Reindeer Sleigh */}
         <div>
           <FlyingSantaSleigh />
@@ -76,19 +106,20 @@ export default function LoginPage() {
             <span className="font-festive inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-white/15 px-3.5 py-0.5 text-[13px] font-normal tracking-[0.14em] text-star-gold backdrop-blur-sm">
               ✨ NORTH POLE · 2026
             </span>
-            <h1 className="mt-1.5 font-handwriting text-[40px] font-normal leading-tight text-white drop-shadow-[0_3px_10px_rgba(11,29,64,0.45)]">
+            <h1 className="mt-2 font-handwriting text-[44px] font-normal leading-tight text-white [text-shadow:0_3px_0_#B81F2D,0_8px_18px_rgba(11,29,64,0.45)]">
               圣诞秘密邮局
             </h1>
-            <p className="mt-1 font-journal text-[13px] font-normal text-ice-blue">
+            <p className="mt-1.5 font-journal text-[14px] font-normal text-white/85">
               {envelopeOpen
                 ? '输入微信收到的邮票账号，抽出你的专属手账'
-                : '点一点空中的圣诞老人和小驯鹿，再点击信封拆封吧！'}
+                : '轻点金色火漆，拆开你的圣诞密信'}
             </p>
           </div>
         </div>
 
         {/* Center Hero: Giant 3D Interactive Christmas Envelope -> Slides Out Login Hand-Account Card */}
-        <div className="relative mx-auto my-6 w-full max-w-[358px] perspective-1200">
+        <div className="flex flex-1 flex-col items-center justify-center py-4">
+        <div className="relative mx-auto mt-16 w-full max-w-[358px] perspective-1200">
           {/* Interactive Peeking Reindeer perched cleanly on upper-left rim */}
           <div className="absolute -top-[58px] left-4 z-30">
             <PeekingReindeer />
@@ -104,29 +135,36 @@ export default function LoginPage() {
               <motion.div
                 key="sealed-cover"
                 initial={{ opacity: 0, scale: 0.92, y: 18 }}
-                animate={{ opacity: 1, scale: 1, y: [0, -6, 0] }}
-                exit={{ opacity: 0, scale: 1.04, y: -12 }}
+                animate={{ opacity: 1, scale: 1, y: [0, -3, 0] }}
+                exit={{ opacity: 0, scale: 1.04, y: -12, transition: { duration: 0.3, ease: 'easeOut' } }}
                 transition={{
                   opacity: { duration: 0.35 },
                   scale: { duration: 0.35 },
                   y: { duration: 3.4, repeat: Infinity, ease: 'easeInOut' },
                 }}
-                className="relative h-[288px] w-full overflow-hidden rounded-[30px] border-[3px] border-white/95 bg-santa-red shadow-envelope"
+                className="relative h-[288px] w-full overflow-hidden rounded-2xl border-[1.5px] border-[#FF8C95]/70 bg-santa-red shadow-envelope-3d"
               >
-                {/* Clean Two-Tone Red Envelope Folds (zero leaked seam stripes) */}
+                {/* Paper envelope folds: darker side pockets, lit top flap with cast shadow */}
                 <svg
                   viewBox="0 0 358 288"
                   className="pointer-events-none absolute inset-0 h-full w-full"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
-                  <polygon points="0,0 160,144 0,288" fill="#D92E3B" />
-                  <polygon points="358,0 198,144 358,288" fill="#CC2734" />
-                  <polygon points="0,288 179,134 358,288" fill="#E63946" />
-                  <path d="M0 288 L179 134 L358 288" fill="none" stroke="#C02432" strokeWidth="2" opacity="0.55" />
-                  {/* Top triangular flap */}
-                  <polygon points="0,0 358,0 179,144" fill="#F04754" />
-                  <path d="M0 0 L179 144 L358 0" fill="none" stroke="#FFCA3A" strokeWidth="2.4" opacity="0.85" />
+                  <defs>
+                    <linearGradient id="flapSheenLogin" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#FF6A76" />
+                      <stop offset="100%" stopColor="#EE4653" />
+                    </linearGradient>
+                  </defs>
+                  <polygon points="0,0 160,144 0,288" fill="#D32B38" />
+                  <polygon points="358,0 198,144 358,288" fill="#C2212F" />
+                  <polygon points="0,288 179,130 358,288" fill="#DE3442" />
+                  <path d="M0 288 L179 130 L358 288" fill="none" stroke="#A51C2A" strokeWidth="1.5" opacity="0.6" />
+                  {/* Flap cast shadow + lit flap */}
+                  <polygon points="0,0 358,0 179,153" fill="#8E1622" opacity="0.28" />
+                  <polygon points="0,0 358,0 179,144" fill="url(#flapSheenLogin)" />
+                  <path d="M0 0 L179 144 L358 0" fill="none" stroke="#FFE7D1" strokeWidth="1.6" opacity="0.6" />
                 </svg>
 
                 {/* Scheme 1 Flowing Golden Satin Ribbon & Hanging Ribbon Tail */}
@@ -154,16 +192,16 @@ export default function LoginPage() {
                   />
                 </svg>
 
-                {/* Crisp White-Rimmed Scheme 1 Winter Stamp on top-right */}
-                <WinterStampSticker className="pointer-events-none absolute right-3.5 top-3.5 h-14 w-14 rotate-6 drop-shadow-md" />
+                {/* Winter stamp moved to lower-right so it never collides with the peeking Santa */}
+                <WinterStampSticker className="pointer-events-none absolute right-3 top-[160px] h-[52px] w-[52px] rotate-[8deg] drop-shadow-md" />
 
-                {/* Front invitation tag positioned cleanly below the seal */}
-                <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 w-[78%] -translate-x-1/2 rounded-2xl border-2 border-star-gold/85 bg-white/95 px-4 py-2 text-center shadow-jelly-sm">
+                {/* Cream address tag below the seal */}
+                <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 w-[62%] -translate-x-1/2 rounded-xl bg-card-cream px-3 py-2 text-center shadow-tag-3d">
                   <p className="font-festive text-[11px] font-bold tracking-[0.18em] text-santa-red">
                     TO · 圣诞秘密好友
                   </p>
                   <p className="mt-0.5 font-journal text-[14px] font-bold text-ink-navy">
-                    点击中央火漆 · 拆开我的手账信封
+                    轻点火漆 · 拆开密信
                   </p>
                 </div>
 
@@ -188,12 +226,15 @@ export default function LoginPage() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 20 }}
                 transition={{ duration: 0.35 }}
-                className="relative pt-7"
+                className="relative pt-12"
               >
                 {/* Open red envelope back pocket with peppermint liner */}
-                <div className="relative rounded-[30px] border-[3px] border-white/95 bg-santa-red p-2.5 pb-4 shadow-envelope">
-                  {/* Flipped-open 3D top flap peeking behind */}
-                  <div className="peppermint-liner mx-auto -mt-6 mb-2 h-6 w-[86%] rounded-t-2xl border-2 border-white/90 shadow-sm" />
+                <div className="relative rounded-2xl border-[1.5px] border-[#FF8C95]/70 bg-santa-red p-2.5 pb-4 shadow-envelope-3d">
+                  {/* Flipped-open triangular flap folded back behind the pocket */}
+                  <div className="relative mx-auto -mt-[50px] mb-1 h-[46px] w-[90%]" aria-hidden="true">
+                    <div className="absolute inset-0 bg-santa-red [clip-path:polygon(0_100%,50%_0,100%_100%)]" />
+                    <div className="peppermint-liner absolute inset-x-[7px] bottom-0 top-[5px] [clip-path:polygon(0_100%,50%_0,100%_100%)]" />
+                  </div>
 
                   {/* Snow-White Login Postcard sliding out */}
                   <motion.div
@@ -281,6 +322,13 @@ export default function LoginPage() {
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
+
+        {!envelopeOpen && (
+          <div className="mt-7">
+            <ChristmasCountdown />
+          </div>
+        )}
         </div>
 
         {/* Footer reassurance */}

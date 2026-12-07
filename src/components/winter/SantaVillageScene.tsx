@@ -16,6 +16,30 @@ const BULB_COLORS = [
   '#FFCA3A',
 ];
 
+const LIGHT_HOOKS = [0, 107.5, 215, 322.5, 430];
+const HOOK_Y = 3;
+const SAG_CONTROL_Y = 38;
+
+// y on the sagging cord (quadratic scallop between two hooks) for a given x
+function cordY(x: number) {
+  for (let i = 0; i < LIGHT_HOOKS.length - 1; i += 1) {
+    const x0 = LIGHT_HOOKS[i];
+    const x1 = LIGHT_HOOKS[i + 1];
+    if (x >= x0 && x <= x1) {
+      const t = (x - x0) / (x1 - x0);
+      return (1 - t) * (1 - t) * HOOK_Y + 2 * t * (1 - t) * SAG_CONTROL_Y + t * t * HOOK_Y;
+    }
+  }
+  return HOOK_Y;
+}
+
+const CORD_PATH = LIGHT_HOOKS.slice(0, -1)
+  .map((x0, i) => {
+    const x1 = LIGHT_HOOKS[i + 1];
+    return `${i === 0 ? `M${x0 - 8} ${HOOK_Y}` : ''} Q ${(x0 + x1) / 2} ${SAG_CONTROL_Y}, ${x1} ${HOOK_Y}`;
+  })
+  .join(' ');
+
 export function ChristmasLightsBar({ className = '' }: { className?: string }) {
   const [poppedIndex, setPoppedIndex] = useState<number | null>(null);
 
@@ -47,16 +71,20 @@ export function ChristmasLightsBar({ className = '' }: { className?: string }) {
           </filter>
         </defs>
         <path
-          d="M-8 6 Q 55 24, 110 11 T 215 17 T 325 11 T 438 9"
+          d={CORD_PATH}
           fill="none"
-          stroke="#114B3A"
-          strokeWidth="2.8"
+          stroke="#1D6B52"
+          strokeWidth="2.6"
           strokeLinecap="round"
         />
+        {LIGHT_HOOKS.map((x) => (
+          <circle key={x} cx={x} cy={HOOK_Y} r="2.6" fill="#1D6B52" />
+        ))}
         {BULB_COLORS.map((color, idx) => {
           const cx = 24 + idx * 47.5;
-          const cy = idx % 2 === 0 ? 19 : 23;
+          const cy = cordY(cx) + 6;
           const isPopped = poppedIndex === idx;
+          const twinkleDelay = `${(idx % 3) * 0.7}s`;
           return (
             <g
               key={idx}
@@ -71,7 +99,8 @@ export function ChristmasLightsBar({ className = '' }: { className?: string }) {
                 r={isPopped ? 15 : 10.5}
                 fill={color}
                 opacity={isPopped ? 0.55 : 0.3}
-                className={idx % 2 === 0 ? 'fairy-bulb-a' : 'fairy-bulb-b'}
+                className="fairy-bulb-a"
+                style={{ animationDelay: twinkleDelay }}
               />
               <ellipse
                 cx={cx}
@@ -80,7 +109,8 @@ export function ChristmasLightsBar({ className = '' }: { className?: string }) {
                 ry={isPopped ? 8.4 : 6.9}
                 fill={color}
                 filter="url(#bulbGlow)"
-                className={idx % 2 === 0 ? 'fairy-bulb-a' : 'fairy-bulb-b'}
+                className="fairy-bulb-a"
+                style={{ animationDelay: twinkleDelay }}
               />
               <ellipse cx={cx - 1.6} cy={cy + 1.4} rx="1.5" ry="2.2" fill="#FFFFFF" opacity="0.82" />
             </g>
@@ -93,18 +123,37 @@ export function ChristmasLightsBar({ className = '' }: { className?: string }) {
 
 const SKY_STARS = [
   { left: '8%', top: '9%', size: 8, delay: '0s' },
-  { left: '22%', top: '16%', size: 6, delay: '0.6s' },
+  { left: '22%', top: '16%', size: 5, delay: '0.6s' },
   { left: '38%', top: '7%', size: 9, delay: '1.1s' },
-  { left: '61%', top: '12%', size: 7, delay: '0.3s' },
-  { left: '78%', top: '8%', size: 10, delay: '1.5s' },
-  { left: '90%', top: '18%', size: 6, delay: '0.9s' },
-  { left: '14%', top: '29%', size: 5, delay: '1.7s' },
+  { left: '61%', top: '12%', size: 6, delay: '0.3s' },
+  { left: '90%', top: '20%', size: 5, delay: '0.9s' },
+  { left: '14%', top: '29%', size: 4, delay: '1.7s' },
   { left: '84%', top: '31%', size: 7, delay: '0.4s' },
+  { left: '6%', top: '46%', size: 5, delay: '2.1s' },
+  { left: '93%', top: '52%', size: 4, delay: '1.3s' },
+];
+
+// Tiny far-away static star dust (non-animated, low cost)
+const STAR_DUST = [
+  { left: '17%', top: '5%', o: 0.55 },
+  { left: '31%', top: '21%', o: 0.4 },
+  { left: '47%', top: '15%', o: 0.5 },
+  { left: '55%', top: '4%', o: 0.45 },
+  { left: '70%', top: '19%', o: 0.4 },
+  { left: '28%', top: '35%', o: 0.35 },
+  { left: '74%', top: '38%', o: 0.35 },
+  { left: '4%', top: '22%', o: 0.45 },
+  { left: '96%', top: '40%', o: 0.35 },
+  { left: '11%', top: '60%', o: 0.3 },
+  { left: '89%', top: '64%', o: 0.3 },
 ];
 
 export function TwinklingSkyLayer({ showVillage = true }: { showVillage?: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      {/* Soft moon halo */}
+      <div className="absolute right-0 top-6 h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(255,224,138,0.32)_0%,rgba(255,224,138,0.08)_45%,transparent_70%)]" />
+
       {/* True SVG Glowing Crescent Moon (zero background-color mismatch) */}
       <svg
         viewBox="0 0 56 56"
@@ -115,6 +164,15 @@ export function TwinklingSkyLayer({ showVillage = true }: { showVillage?: boolea
           fill="#FFCA3A"
         />
       </svg>
+
+      {/* Far static star dust */}
+      {STAR_DUST.map((dot, idx) => (
+        <span
+          key={`dust-${idx}`}
+          className="absolute h-[3px] w-[3px] rounded-full bg-white"
+          style={{ left: dot.left, top: dot.top, opacity: dot.o }}
+        />
+      ))}
 
       {/* Twinkling storybook stars */}
       {SKY_STARS.map((star, idx) => (
@@ -141,9 +199,18 @@ export function TwinklingSkyLayer({ showVillage = true }: { showVillage?: boolea
       {showVillage && (
         <svg
           viewBox="0 0 430 148"
-          className="absolute bottom-0 left-0 h-[134px] w-full"
+          className="absolute bottom-0 left-0 h-[150px] w-full"
           preserveAspectRatio="none"
         >
+          {/* Far misty blue hills with distant pine silhouettes */}
+          <path d="M0 80 Q 95 46, 200 70 T 430 58 L 430 148 L 0 148 Z" fill="#7FB4EC" opacity="0.38" />
+          <g fill="#5B93D8" opacity="0.55">
+            <polygon points="150,74 158,56 166,74" />
+            <polygon points="166,72 172,59 178,72" />
+            <polygon points="228,70 236,50 244,70" />
+            <polygon points="404,62 411,46 418,62" />
+          </g>
+
           {/* Soft ice-blue back snowdrift */}
           <path d="M0 100 Q 115 52, 240 86 T 430 74 L 430 148 L 0 148 Z" fill="#C7E4FF" opacity="0.52" />
 
@@ -176,6 +243,10 @@ export function TwinklingSkyLayer({ showVillage = true }: { showVillage?: boolea
 
           {/* Scheme 1 Glowing Red Christmas Cottage on Right */}
           <g transform="translate(274, 54)">
+            {/* Chimney smoke puffs */}
+            <circle cx="48.5" cy="0" r="3.2" fill="#FFFFFF" className="chimney-smoke" />
+            <circle cx="48.5" cy="0" r="3.2" fill="#FFFFFF" className="chimney-smoke" style={{ animationDelay: '1.2s' }} />
+            <circle cx="48.5" cy="0" r="3.2" fill="#FFFFFF" className="chimney-smoke" style={{ animationDelay: '2.4s' }} />
             {/* Chimney */}
             <rect x="44" y="6" width="9" height="16" rx="1.5" fill="#C92635" />
             <rect x="42" y="4" width="13" height="4" rx="2" fill="#FFFFFF" />
@@ -244,7 +315,7 @@ export function FlyingSantaSleigh({ className = '' }: { className?: string }) {
   };
 
   return (
-    <div className={`relative h-[92px] w-full overflow-visible ${className}`}>
+    <div className={`relative h-[100px] w-full overflow-visible ${className}`}>
       <motion.div
         className="absolute top-1 left-0"
         initial={{ x: '-30%' }}
@@ -280,7 +351,11 @@ export function FlyingSantaSleigh({ className = '' }: { className?: string }) {
           </AnimatePresence>
 
           {/* Scheme 1 Google Santa Tracker Two-Tone Flat-Vector Santa + Sleigh + Bounding Reindeer */}
-          <svg viewBox="0 0 220 88" className="h-[78px] w-[196px] drop-shadow-[0_6px_12px_rgba(8,22,54,0.36)]">
+          <svg
+            viewBox="0 0 220 88"
+            overflow="visible"
+            className="h-[90px] w-[226px] drop-shadow-[0_6px_12px_rgba(8,22,54,0.36)]"
+          >
             <defs>
               <radialGradient id="sleighNoseGlow" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="#FF4D5E" stopOpacity="0.95" />
@@ -290,6 +365,16 @@ export function FlyingSantaSleigh({ className = '' }: { className?: string }) {
             </defs>
 
             {/* Magic golden sparkle trail */}
+            <path
+              d="M-78 70 Q-50 52 -24 60 T 22 50"
+              fill="none"
+              stroke="#FFE08A"
+              strokeWidth="2.4"
+              strokeDasharray="1 7"
+              strokeLinecap="round"
+              opacity="0.85"
+            />
+            <circle cx="-40" cy="55" r="1.8" fill="#FFFFFF" opacity="0.8" />
             <circle cx="8" cy="52" r="2.8" fill="#FFCA3A" opacity="0.9" />
             <circle cx="18" cy="58" r="2.1" fill="#FFFFFF" opacity="0.85" />
             <circle cx="27" cy="46" r="3.2" fill="#FFCA3A" opacity="0.95" />

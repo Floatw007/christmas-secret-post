@@ -49,13 +49,13 @@ export function EnvelopeReveal({
         </div>
 
         <motion.div
-          animate={stage === 'sealed' ? { y: [0, -5, 0] } : { y: 0 }}
+          animate={stage === 'sealed' ? { y: [0, -3, 0] } : { y: 0 }}
           transition={stage === 'sealed' ? { duration: 3.4, repeat: Infinity, ease: 'easeInOut' } : undefined}
-          className="relative h-[280px] w-full rounded-[28px] border-[3px] border-white/95 bg-santa-red shadow-envelope"
+          className="relative h-[280px] w-full rounded-2xl border-[1.5px] border-[#FF8C95]/70 bg-santa-red shadow-envelope-3d"
         >
           {/* Peppermint candy-cane inner liner revealed cleanly when open */}
           <div
-            className={`peppermint-liner absolute inset-2 rounded-[22px] transition-opacity duration-300 ${
+            className={`peppermint-liner absolute inset-2 rounded-[10px] transition-opacity duration-300 ${
               isOpen ? 'opacity-95' : 'opacity-0'
             }`}
           />
@@ -85,14 +85,14 @@ export function EnvelopeReveal({
           {/* Envelope Front Pocket Folds */}
           <svg
             viewBox="0 0 346 256"
-            className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-[25px]"
+            className="pointer-events-none absolute inset-0 z-20 h-full w-full rounded-[14px]"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <polygon points="0,0 144,132 0,256" fill="#D92E3B" />
-            <polygon points="346,0 202,132 346,256" fill="#CC2734" />
-            <polygon points="0,256 173,118 346,256" fill="#E63946" />
-            <path d="M0 256 L173 118 L346 256" fill="none" stroke="#FFCA3A" strokeWidth="2.5" opacity="0.65" />
+            <polygon points="0,0 144,132 0,256" fill="#D32B38" />
+            <polygon points="346,0 202,132 346,256" fill="#C2212F" />
+            <polygon points="0,256 173,118 346,256" fill="#DE3442" />
+            <path d="M0 256 L173 118 L346 256" fill="none" stroke="#A51C2A" strokeWidth="1.5" opacity="0.6" />
           </svg>
 
           {/* Scheme 1 Flowing Curved Golden Satin Ribbon & Notched Tails */}
@@ -132,17 +132,23 @@ export function EnvelopeReveal({
             style={{ transformOrigin: 'top center', zIndex: isOpen ? 10 : 25 }}
             className="pointer-events-none absolute inset-x-0 top-0 preserve-3d"
           >
-            <svg viewBox="0 0 346 138" className="h-[138px] w-full drop-shadow-md" preserveAspectRatio="none">
-              <polygon points="2,0 344,0 173,132" fill="#F04754" stroke="#FFCA3A" strokeWidth="2.5" />
+            <svg viewBox="0 0 346 138" className="h-[138px] w-full drop-shadow-[0_5px_4px_rgba(142,22,34,0.35)]" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="flapSheenReveal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#FF6A76" />
+                  <stop offset="100%" stopColor="#EE4653" />
+                </linearGradient>
+              </defs>
+              <polygon points="1,0 345,0 173,132" fill="url(#flapSheenReveal)" stroke="#FFE7D1" strokeOpacity="0.6" strokeWidth="1.6" />
             </svg>
           </motion.div>
 
-          {/* Crisp White-Rimmed Winter Stamp */}
-          <WinterStampSticker className="pointer-events-none absolute right-3 top-3 z-20 h-14 w-14 rotate-6 drop-shadow-md" />
+          {/* Winter stamp on lower-right, clear of the closed flap */}
+          <WinterStampSticker className="pointer-events-none absolute right-3 top-[154px] z-20 h-[52px] w-[52px] rotate-[8deg] drop-shadow-md" />
 
-          {/* Crisp Address Plate positioned cleanly below seal */}
-          <div className="pointer-events-none absolute bottom-3.5 left-1/2 z-20 w-[74%] -translate-x-1/2 rounded-2xl border-2 border-star-gold/85 bg-white/95 px-4 py-1.5 text-center shadow-jelly-sm">
-            <p className="font-festive text-[11px] font-bold tracking-widest text-ink-soft">TO · 神秘收礼人</p>
+          {/* Cream address tag below seal */}
+          <div className="pointer-events-none absolute bottom-3.5 left-1/2 z-20 w-[64%] -translate-x-1/2 rounded-xl bg-card-cream px-3 py-1.5 text-center shadow-tag-3d">
+            <p className="font-festive text-[11px] font-bold tracking-widest text-santa-red">TO · 神秘收礼人</p>
             <p className="font-journal text-sm font-bold text-ink-navy">
               {stage === 'sealed' ? '🔒 圣诞密信已封印' : recipientCodename}
             </p>
@@ -166,8 +172,8 @@ export function EnvelopeReveal({
           </div>
         </motion.div>
 
-        <p className="mt-5 text-center text-xs font-bold text-star-gold drop-shadow-sm">
-          {stage === 'sealed' ? '👆 点击中央发光圣诞封口，拆开密信！' : '✨ 丝带已解开，正在抽出神秘手账...'}
+        <p className="mt-6 text-center text-xs font-bold text-white/85">
+          {stage === 'sealed' ? '轻点金色火漆，拆开密信' : '✨ 丝带已解开，正在抽出神秘手账...'}
         </p>
       </div>
     </div>
