@@ -124,7 +124,7 @@ export default function RecipientPage() {
             {data.status === 'unassigned'
               ? '等邮局长把大家都配对好后，你的专属立体大信封就会出现在这里。'
               : data.status === 'waiting_questionnaire'
-                ? '对方还没投递完 8 题圣诞许愿卡，稍后再来看看吧！'
+                ? '对方还没投递完 10 题圣诞许愿卡，稍后再来看看吧！'
                 : '为了保证绝对匿名无泄密，邮局长审核通过后就会一键派发给你拆封~'}
           </p>
           <div className="mt-5 flex justify-center">

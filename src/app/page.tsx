@@ -83,7 +83,7 @@ export default function HomePage() {
   const steps = [
     {
       num: '1',
-      title: '写下 8 题圣诞许愿手账卡',
+      title: '写下 10 题圣诞许愿手账卡',
       done: me.questionnaire.submitted,
       href: '/wishlist',
     },
@@ -210,7 +210,7 @@ export default function HomePage() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs font-medium text-ink-soft">
-                      8 道有趣小题，AI 为你生成匿名送礼档案
+                      10 道有趣小题，AI 为你生成匿名送礼档案
                     </p>
                   </div>
                 </div>

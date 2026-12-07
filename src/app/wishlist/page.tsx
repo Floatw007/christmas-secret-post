@@ -12,8 +12,11 @@ import {
 import { MiniSleighSticker } from '@/components/scrapbook/Stickers';
 import {
   AESTHETIC_STYLE_OPTIONS,
+  COLOR_PREF_OPTIONS,
   DAILY_SCENES_OPTIONS,
+  EXCLUSIVE_OPTIONS,
   GIFT_VIBE_OPTIONS,
+  INTEREST_OPTIONS,
   SCENT_FOOD_PREF_OPTIONS,
   SIZE_AVOID_OPTIONS,
   type QuestionnaireAnswers,
@@ -24,26 +27,222 @@ import type { MeResponse, WishlistResponse } from '@/lib/client-types';
 const DEFAULT_FORM: QuestionnaireAnswers = {
   gift_vibe: [],
   daily_scenes: [],
-  aesthetic_style: '暖系复古可爱',
-  scent_food_pref: '喜欢香薰与护手霜',
+  interest_tags: [],
+  aesthetic_style: '都可以看缘分',
+  color_prefs: [],
+  scent_food_pref: [],
   size_avoid_tags: [],
   absolute_taboos: '',
   recent_wishlist_hint: '',
   vibe_keywords: '',
 };
 
-const TOTAL_STEPS = 8;
+type MultiField =
+  | 'gift_vibe'
+  | 'daily_scenes'
+  | 'interest_tags'
+  | 'color_prefs'
+  | 'scent_food_pref'
+  | 'size_avoid_tags';
+type TextField = 'absolute_taboos' | 'recent_wishlist_hint' | 'vibe_keywords';
+type Tone = 'green' | 'red' | 'gold' | 'coral';
 
-const STEP_META = [
-  { title: '最偏爱哪类圣诞礼物感觉？', badge: '多选 1~3 项', emoji: '🎁' },
-  { title: '最近最常出现的生活场景？', badge: '多选 1~3 项', emoji: '☕' },
-  { title: '更戳你的审美画风是？', badge: '单选', emoji: '🎨' },
-  { title: '关于香氛和入口小食？', badge: '单选', emoji: '🍪' },
-  { title: '想提前避开的礼物形态？', badge: '可选 0~3 项', emoji: '🛡️' },
-  { title: '绝对雷区 / 千万别送', badge: '必填手写', emoji: '🚫' },
-  { title: '最近的小烦恼，或想拥有的小确幸', badge: '必填手写', emoji: '✨' },
-  { title: '用 3 个关键词形容最近的自己', badge: '最后一题', emoji: '❄️' },
-] as const;
+interface StepBase {
+  title: string;
+  badge: string;
+  emoji: string;
+  hint: string;
+}
+
+type StepDef =
+  | (StepBase & {
+      kind: 'multi';
+      field: MultiField;
+      options: readonly string[];
+      min: number;
+      max: number;
+      tone: Tone;
+      requiredMsg?: string;
+    })
+  | (StepBase & { kind: 'single'; field: 'aesthetic_style'; options: readonly string[] })
+  | (StepBase & {
+      kind: 'text';
+      field: TextField;
+      maxLength: number;
+      rows: number;
+      placeholder: string;
+      chips: readonly string[];
+      replaceChip?: string;
+      requiredMsg: string;
+    });
+
+const STEPS: readonly StepDef[] = [
+  {
+    kind: 'multi',
+    field: 'gift_vibe',
+    options: GIFT_VIBE_OPTIONS,
+    min: 1,
+    max: 3,
+    tone: 'green',
+    title: '最偏爱哪类圣诞礼物感觉？',
+    badge: '多选 1~3 项',
+    emoji: '🎁',
+    hint: '收到礼物那一刻，你最希望心里冒出哪种感觉？',
+    requiredMsg: '请至少选择 1 项你偏爱的礼物感觉~',
+  },
+  {
+    kind: 'multi',
+    field: 'daily_scenes',
+    options: DAILY_SCENES_OPTIONS,
+    min: 1,
+    max: 3,
+    tone: 'green',
+    title: '最近最常出现的生活场景？',
+    badge: '多选 1~3 项',
+    emoji: '☕',
+    hint: '礼物最好能出现在你每天真实会用到的地方。',
+    requiredMsg: '请至少选择 1 项日常场景~',
+  },
+  {
+    kind: 'multi',
+    field: 'interest_tags',
+    options: INTEREST_OPTIONS,
+    min: 0,
+    max: 4,
+    tone: 'green',
+    title: '你的兴趣小宇宙里有什么？',
+    badge: '可选 0~4 项',
+    emoji: '🪐',
+    hint: '选几个最近真正在投入的爱好，没有也可以直接跳过。',
+  },
+  {
+    kind: 'single',
+    field: 'aesthetic_style',
+    options: AESTHETIC_STYLE_OPTIONS,
+    title: '更戳你的审美画风是？',
+    badge: '单选',
+    emoji: '🎨',
+    hint: '决定礼物和包装的整体风格。',
+  },
+  {
+    kind: 'multi',
+    field: 'color_prefs',
+    options: COLOR_PREF_OPTIONS,
+    min: 0,
+    max: 3,
+    tone: 'gold',
+    title: '偏爱哪些颜色？',
+    badge: '可选 0~3 项',
+    emoji: '🖍️',
+    hint: '帮送礼人挑款式和包装配色。',
+  },
+  {
+    kind: 'multi',
+    field: 'scent_food_pref',
+    options: SCENT_FOOD_PREF_OPTIONS,
+    min: 1,
+    max: 3,
+    tone: 'gold',
+    title: '关于香氛和入口小食？',
+    badge: '多选 1~3 项',
+    emoji: '🍪',
+    hint: '喜欢什么、对什么敏感，都可以勾上。',
+    requiredMsg: '请至少选择 1 项香氛或吃喝偏好~',
+  },
+  {
+    kind: 'multi',
+    field: 'size_avoid_tags',
+    options: SIZE_AVOID_OPTIONS,
+    min: 0,
+    max: 4,
+    tone: 'coral',
+    title: '想提前避开的礼物形态？',
+    badge: '可选 0~4 项',
+    emoji: '🛡️',
+    hint: '这些会被 AI 当成硬性避雷条件。',
+  },
+  {
+    kind: 'text',
+    field: 'absolute_taboos',
+    maxLength: 120,
+    rows: 4,
+    placeholder: '如过敏源、忌口、已经太多或绝不想要的东西...',
+    chips: ['对坚果过敏', '海鲜过敏', '不吃辣', '酒精过敏', '不喜欢毛绒质感', '不要香味太浓', '不要太幼稚的'],
+    replaceChip: '暂无特别禁忌',
+    title: '绝对雷区 / 千万别送',
+    badge: '必填手写',
+    emoji: '🚫',
+    hint: '点下面的小标签可以快速填入，切勿写自己的真实姓名哦。',
+    requiredMsg: '请写下你的绝对雷区（若无忌口可点“暂无特别禁忌”）~',
+  },
+  {
+    kind: 'text',
+    field: 'recent_wishlist_hint',
+    maxLength: 180,
+    rows: 5,
+    placeholder: '比如冬天工位手冷、最近迷上手冲咖啡、想给书桌添点暖光氛围...',
+    chips: ['冬天手脚冰凉', '最近睡不太好', '工位太单调', '想开始一个新爱好', '刚搬了新家', '在准备考试', '总忘记喝水'],
+    title: '最近的小烦恼，或想拥有的小确幸',
+    badge: '必填手写',
+    emoji: '✨',
+    hint: '越具体，AI 推荐的礼物越贴心。',
+    requiredMsg: '请写一点最近的小确幸或生活线索，方便 AI 生成灵感~',
+  },
+  {
+    kind: 'text',
+    field: 'vibe_keywords',
+    maxLength: 100,
+    rows: 3,
+    placeholder: '例如：慢热、咖啡续命、期待一场大雪',
+    chips: ['慢热', '社牛', '宅', '咖啡续命', '爱拍照', '治愈系', '求投喂', '在减脂', '期待下雪', '容易满足'],
+    title: '用 3 个关键词形容最近的自己',
+    badge: '最后一题',
+    emoji: '❄️',
+    hint: '让 AI 捕捉你的圣诞人设气质。',
+    requiredMsg: '请用几个关键词形容最近的自己~',
+  },
+];
+
+const TOTAL_STEPS = STEPS.length;
+
+const COLOR_SWATCHES: Record<string, string> = {
+  奶油白米色: 'linear-gradient(135deg,#FFF8E7,#EADBC0)',
+  圣诞红: '#E63946',
+  森林绿: '#16A36E',
+  雾霾蓝: '#8FA9C8',
+  黑白灰: 'linear-gradient(135deg,#1B1B1B 0 50%,#D9D9D9 50% 100%)',
+  粉紫马卡龙: 'linear-gradient(135deg,#FFC4D6,#C9B6FF)',
+  大地棕咖: '#9C6F44',
+  明黄暖橙: 'linear-gradient(135deg,#FFD23F,#FF9F43)',
+};
+
+const TONE_SELECTED: Record<Tone, string> = {
+  green: 'border-holly-green bg-holly-green text-white shadow-jelly-sm',
+  red: 'border-santa-red bg-santa-red text-white shadow-jelly-sm',
+  gold: 'border-star-gold bg-star-gold-soft text-ink-navy shadow-jelly-sm',
+  coral: 'border-berry-coral bg-santa-red-soft text-santa-red',
+};
+
+const TONE_MARK: Record<Tone, string> = {
+  green: '✓ ',
+  red: '★ ',
+  gold: '✓ ',
+  coral: '✕ ',
+};
+
+const CHIP_BASE =
+  'min-h-[42px] rounded-2xl border-2 px-3.5 py-2 text-xs font-bold transition-all disabled:opacity-65';
+const CHIP_IDLE = 'border-snow-mist bg-snow-hill/60 text-ink-navy';
+
+function validateStep(def: StepDef, form: QuestionnaireAnswers): string | null {
+  if (def.kind === 'multi') {
+    return form[def.field].length < def.min ? (def.requiredMsg ?? '请完成这一题~') : null;
+  }
+  if (def.kind === 'text') {
+    return form[def.field].trim() ? null : def.requiredMsg;
+  }
+  return null;
+}
 
 export default function WishlistPage() {
   const router = useRouter();
@@ -71,7 +270,7 @@ export default function WishlistPage() {
           if (!active) return;
           setMe(meData);
           setMeta(wishData);
-          if (wishData.answers) setForm(wishData.answers);
+          if (wishData.answers) setForm({ ...DEFAULT_FORM, ...wishData.answers });
         }
       })
       .finally(() => {
@@ -82,18 +281,37 @@ export default function WishlistPage() {
     };
   }, [router]);
 
-  const toggleMulti = <T extends string>(
-    field: 'gift_vibe' | 'daily_scenes' | 'size_avoid_tags',
-    value: T,
-    max: number,
-  ) => {
+  const toggleMulti = (field: MultiField, value: string, max: number) => {
+    setError('');
+    const current = form[field] as string[];
+    if (current.includes(value)) {
+      setForm((prev) => ({
+        ...prev,
+        [field]: (prev[field] as string[]).filter((item) => item !== value),
+      }) as QuestionnaireAnswers);
+      return;
+    }
+    if (EXCLUSIVE_OPTIONS.includes(value)) {
+      setForm((prev) => ({ ...prev, [field]: [value] }) as QuestionnaireAnswers);
+      return;
+    }
+    const base = current.filter((item) => !EXCLUSIVE_OPTIONS.includes(item));
+    if (base.length >= max) {
+      setError(`这一题最多选 ${max} 项，先取消一个再选吧~`);
+      return;
+    }
+    setForm((prev) => ({ ...prev, [field]: [...base, value] }) as QuestionnaireAnswers);
+  };
+
+  const applyChip = (def: Extract<StepDef, { kind: 'text' }>, chip: string) => {
+    setError('');
     setForm((prev) => {
-      const current = prev[field] as T[];
-      if (current.includes(value)) {
-        return { ...prev, [field]: current.filter((item) => item !== value) };
-      }
-      if (current.length >= max) return prev;
-      return { ...prev, [field]: [...current, value] };
+      if (chip === def.replaceChip) return { ...prev, [def.field]: chip };
+      const current = prev[def.field] === def.replaceChip ? '' : prev[def.field].trim();
+      if (current.includes(chip)) return prev;
+      const next = current ? `${current}、${chip}` : chip;
+      if (next.length > def.maxLength) return prev;
+      return { ...prev, [def.field]: next };
     });
   };
 
@@ -105,20 +323,9 @@ export default function WishlistPage() {
 
   const handleNext = () => {
     setError('');
-    if (step === 0 && form.gift_vibe.length === 0) {
-      setError('请至少选择 1 项你偏爱的礼物感觉~');
-      return;
-    }
-    if (step === 1 && form.daily_scenes.length === 0) {
-      setError('请至少选择 1 项日常场景~');
-      return;
-    }
-    if (step === 5 && !form.absolute_taboos.trim()) {
-      setError('请写下你的绝对雷区（若无忌口可写“暂无特别雷区”）~');
-      return;
-    }
-    if (step === 6 && !form.recent_wishlist_hint.trim()) {
-      setError('请写一点最近的小确幸或生活线索，方便 AI 生成灵感~');
+    const msg = validateStep(STEPS[step], form);
+    if (msg) {
+      setError(msg);
       return;
     }
     goToStep(step + 1);
@@ -129,29 +336,13 @@ export default function WishlistPage() {
     setError('');
     setSuccessMsg('');
 
-    if (form.gift_vibe.length === 0) {
-      goToStep(0);
-      setError('第 1 题请至少选择 1 项礼物感觉~');
-      return;
-    }
-    if (form.daily_scenes.length === 0) {
-      goToStep(1);
-      setError('第 2 题请至少选择 1 项生活场景~');
-      return;
-    }
-    if (!form.absolute_taboos.trim()) {
-      goToStep(5);
-      setError('第 6 题绝对雷区为必填项~');
-      return;
-    }
-    if (!form.recent_wishlist_hint.trim()) {
-      goToStep(6);
-      setError('第 7 题小确幸线索为必填项~');
-      return;
-    }
-    if (!form.vibe_keywords.trim()) {
-      setError('第 8 题关键词为必填项~');
-      return;
+    for (let idx = 0; idx < TOTAL_STEPS; idx += 1) {
+      const msg = validateStep(STEPS[idx], form);
+      if (msg) {
+        goToStep(idx);
+        setError(`第 ${idx + 1} 题：${msg}`);
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -201,7 +392,122 @@ export default function WishlistPage() {
 
   const readOnly = meta.questionnaireLocked || meta.remainingEdits <= 0;
   const progressPct = ((step + 1) / TOTAL_STEPS) * 100;
-  const currentMeta = STEP_META[step];
+  const current = STEPS[step];
+
+  const renderStepBody = (def: StepDef) => {
+    if (def.kind === 'multi') {
+      const selectedList = form[def.field] as string[];
+      return (
+        <div>
+          <div className="flex flex-wrap gap-2">
+            {def.options.map((opt) => {
+              const selected = selectedList.includes(opt);
+              const swatch = def.field === 'color_prefs' ? COLOR_SWATCHES[opt] : undefined;
+              return (
+                <motion.button
+                  key={opt}
+                  type="button"
+                  disabled={readOnly}
+                  whileTap={{ scale: 0.93 }}
+                  onClick={() => toggleMulti(def.field, opt, def.max)}
+                  className={`${CHIP_BASE} inline-flex items-center gap-1.5 ${
+                    selected ? TONE_SELECTED[def.tone] : CHIP_IDLE
+                  }`}
+                >
+                  {swatch && (
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-white shadow-[0_0_0_1px_rgba(27,42,74,0.18)]"
+                      style={{ background: swatch }}
+                    />
+                  )}
+                  <span>
+                    {selected ? TONE_MARK[def.tone] : ''}
+                    {opt}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-right text-[11px] font-bold text-ink-soft">
+            已选 {selectedList.length}/{def.max}
+            {def.min === 0 ? ' · 可跳过' : ''}
+          </p>
+        </div>
+      );
+    }
+
+    if (def.kind === 'single') {
+      return (
+        <div className="flex flex-wrap gap-2">
+          {def.options.map((opt) => {
+            const selected = form.aesthetic_style === opt;
+            return (
+              <motion.button
+                key={opt}
+                type="button"
+                disabled={readOnly}
+                whileTap={{ scale: 0.93 }}
+                onClick={() =>
+                  setForm((p) => ({
+                    ...p,
+                    aesthetic_style: opt as QuestionnaireAnswers['aesthetic_style'],
+                  }))
+                }
+                className={`${CHIP_BASE} ${selected ? TONE_SELECTED.red : CHIP_IDLE}`}
+              >
+                {selected ? TONE_MARK.red : ''}
+                {opt}
+              </motion.button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    const value = form[def.field];
+    const chipList = def.replaceChip ? [def.replaceChip, ...def.chips] : def.chips;
+    return (
+      <div>
+        <div className="mb-1.5 flex items-center justify-end text-[11px] font-bold text-ink-soft">
+          <span>
+            {value.length}/{def.maxLength}
+          </span>
+        </div>
+        <textarea
+          id={def.field}
+          rows={def.rows}
+          maxLength={def.maxLength}
+          disabled={readOnly}
+          value={value}
+          onChange={(e) => setForm((p) => ({ ...p, [def.field]: e.target.value }))}
+          placeholder={def.placeholder}
+          className="journal-lined w-full rounded-2xl border-2 border-snow-mist px-3.5 py-2 text-base text-ink-navy placeholder:text-sm placeholder:text-ink-soft/60 focus:border-holly-green focus:outline-none disabled:opacity-70"
+        />
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {chipList.map((chip) => {
+            const used = value.includes(chip);
+            return (
+              <button
+                key={chip}
+                type="button"
+                disabled={readOnly}
+                onClick={() => applyChip(def, chip)}
+                className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors disabled:opacity-60 ${
+                  used
+                    ? 'border-holly-green bg-holly-soft text-holly-deep'
+                    : 'border-snow-mist bg-white text-ink-soft'
+                }`}
+              >
+                {used ? '✓ ' : '+ '}
+                {chip}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <MobileShell
@@ -251,23 +557,26 @@ export default function WishlistPage() {
           </div>
 
           {/* Quick Jump Step Dots */}
-          <div className="mt-3 grid grid-cols-8 gap-1">
-            {Array.from({ length: TOTAL_STEPS }, (_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                onClick={() => goToStep(idx)}
-                className={`h-7 rounded-xl text-[11px] font-extrabold transition-all ${
-                  idx === step
-                    ? 'bg-santa-red text-white shadow-sm'
-                    : idx < step
-                      ? 'bg-holly-soft text-holly-deep'
-                      : 'bg-snow-hill text-ink-soft'
-                }`}
-              >
-                {idx + 1}
-              </button>
-            ))}
+          <div className="mt-3 grid grid-cols-10 gap-1">
+            {STEPS.map((def, idx) => {
+              const done = validateStep(def, form) === null && idx !== step;
+              return (
+                <button
+                  key={def.field}
+                  type="button"
+                  onClick={() => goToStep(idx)}
+                  className={`h-7 rounded-xl text-[11px] font-extrabold transition-all ${
+                    idx === step
+                      ? 'bg-santa-red text-white shadow-sm'
+                      : done && idx < step
+                        ? 'bg-holly-soft text-holly-deep'
+                        : 'bg-snow-hill text-ink-soft'
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
           </div>
 
           {meta.profileStatus === 'published' && (
@@ -292,198 +601,17 @@ export default function WishlistPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="inline-block rounded-full bg-star-gold-soft px-2.5 py-0.5 text-[11px] font-extrabold text-ink-navy">
-                      Q{step + 1} · {currentMeta.badge}
+                      Q{step + 1} · {current.badge}
                     </span>
                     <h2 className="mt-1.5 font-journal text-lg font-extrabold text-ink-navy">
-                      {currentMeta.title}
+                      {current.title}
                     </h2>
+                    <p className="mt-0.5 text-[12px] font-medium text-ink-soft">{current.hint}</p>
                   </div>
-                  <span className="text-2xl">{currentMeta.emoji}</span>
+                  <span className="text-2xl">{current.emoji}</span>
                 </div>
 
-                {step === 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {GIFT_VIBE_OPTIONS.map((opt) => {
-                      const selected = form.gift_vibe.includes(opt);
-                      return (
-                        <motion.button
-                          key={opt}
-                          type="button"
-                          disabled={readOnly}
-                          whileTap={{ scale: 0.93 }}
-                          onClick={() => toggleMulti('gift_vibe', opt, 3)}
-                          className={`min-h-[42px] rounded-2xl border-2 px-3.5 py-2 text-xs font-bold transition-all ${
-                            selected
-                              ? 'border-holly-green bg-holly-green text-white shadow-jelly-sm'
-                              : 'border-snow-mist bg-snow-hill/60 text-ink-navy'
-                          } disabled:opacity-65`}
-                        >
-                          {selected ? '✓ ' : ''}
-                          {opt}
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {step === 1 && (
-                  <div className="flex flex-wrap gap-2">
-                    {DAILY_SCENES_OPTIONS.map((opt) => {
-                      const selected = form.daily_scenes.includes(opt);
-                      return (
-                        <motion.button
-                          key={opt}
-                          type="button"
-                          disabled={readOnly}
-                          whileTap={{ scale: 0.93 }}
-                          onClick={() => toggleMulti('daily_scenes', opt, 3)}
-                          className={`min-h-[42px] rounded-2xl border-2 px-3.5 py-2 text-xs font-bold transition-all ${
-                            selected
-                              ? 'border-holly-green bg-holly-green text-white shadow-jelly-sm'
-                              : 'border-snow-mist bg-snow-hill/60 text-ink-navy'
-                          } disabled:opacity-65`}
-                        >
-                          {selected ? '✓ ' : ''}
-                          {opt}
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {step === 2 && (
-                  <div className="flex flex-wrap gap-2">
-                    {AESTHETIC_STYLE_OPTIONS.map((opt) => {
-                      const selected = form.aesthetic_style === opt;
-                      return (
-                        <motion.button
-                          key={opt}
-                          type="button"
-                          disabled={readOnly}
-                          whileTap={{ scale: 0.93 }}
-                          onClick={() => setForm((p) => ({ ...p, aesthetic_style: opt }))}
-                          className={`min-h-[42px] rounded-2xl border-2 px-3.5 py-2 text-xs font-bold transition-all ${
-                            selected
-                              ? 'border-santa-red bg-santa-red text-white shadow-jelly-sm'
-                              : 'border-snow-mist bg-snow-hill/60 text-ink-navy'
-                          } disabled:opacity-65`}
-                        >
-                          {selected ? '★ ' : ''}
-                          {opt}
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {step === 3 && (
-                  <div className="grid grid-cols-1 gap-2">
-                    {SCENT_FOOD_PREF_OPTIONS.map((opt) => {
-                      const selected = form.scent_food_pref === opt;
-                      return (
-                        <motion.button
-                          key={opt}
-                          type="button"
-                          disabled={readOnly}
-                          whileTap={{ scale: 0.97 }}
-                          onClick={() => setForm((p) => ({ ...p, scent_food_pref: opt }))}
-                          className={`min-h-[46px] rounded-2xl border-2 px-4 py-2.5 text-left text-xs font-bold transition-all ${
-                            selected
-                              ? 'border-star-gold bg-star-gold-soft text-ink-navy shadow-jelly-sm'
-                              : 'border-snow-mist bg-snow-hill/60 text-ink-navy'
-                          } disabled:opacity-65`}
-                        >
-                          {selected ? '🎄 ' : '○ '}
-                          {opt}
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {step === 4 && (
-                  <div className="flex flex-wrap gap-2">
-                    {SIZE_AVOID_OPTIONS.map((opt) => {
-                      const selected = form.size_avoid_tags.includes(opt);
-                      return (
-                        <motion.button
-                          key={opt}
-                          type="button"
-                          disabled={readOnly}
-                          whileTap={{ scale: 0.93 }}
-                          onClick={() => toggleMulti('size_avoid_tags', opt, 3)}
-                          className={`min-h-[42px] rounded-2xl border-2 px-3.5 py-2 text-xs font-bold transition-all ${
-                            selected
-                              ? 'border-berry-coral bg-santa-red-soft text-santa-red'
-                              : 'border-snow-mist bg-snow-hill/60 text-ink-navy'
-                          } disabled:opacity-65`}
-                        >
-                          {selected ? '✕ ' : ''}
-                          {opt}
-                        </motion.button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {step === 5 && (
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-santa-red">
-                      <span>切勿写自己真实姓名哦</span>
-                      <span>{form.absolute_taboos.length}/120</span>
-                    </div>
-                    <textarea
-                      id="q6"
-                      rows={4}
-                      maxLength={120}
-                      disabled={readOnly}
-                      value={form.absolute_taboos}
-                      onChange={(e) => setForm((p) => ({ ...p, absolute_taboos: e.target.value }))}
-                      placeholder="如过敏源、忌口、已经太多或绝不想要的东西..."
-                      className="journal-lined w-full rounded-2xl border-2 border-berry-coral/40 px-3.5 py-2 text-base text-ink-navy placeholder:text-sm placeholder:text-ink-soft/60 focus:border-santa-red focus:outline-none disabled:opacity-70"
-                    />
-                  </div>
-                )}
-
-                {step === 6 && (
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-ink-soft">
-                      <span>给送礼人一点可爱的小线索</span>
-                      <span>{form.recent_wishlist_hint.length}/180</span>
-                    </div>
-                    <textarea
-                      id="q7"
-                      rows={5}
-                      maxLength={180}
-                      disabled={readOnly}
-                      value={form.recent_wishlist_hint}
-                      onChange={(e) =>
-                        setForm((p) => ({ ...p, recent_wishlist_hint: e.target.value }))
-                      }
-                      placeholder="比如冬天工位手冷、最近迷上手冲咖啡、想给书桌添点暖光氛围..."
-                      className="journal-lined w-full rounded-2xl border-2 border-snow-mist px-3.5 py-2 text-base text-ink-navy placeholder:text-sm placeholder:text-ink-soft/60 focus:border-holly-green focus:outline-none disabled:opacity-70"
-                    />
-                  </div>
-                )}
-
-                {step === 7 && (
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-ink-soft">
-                      <span>让 AI 捕捉你的圣诞人设气质</span>
-                      <span>{form.vibe_keywords.length}/100</span>
-                    </div>
-                    <textarea
-                      id="q8"
-                      rows={3}
-                      maxLength={100}
-                      disabled={readOnly}
-                      value={form.vibe_keywords}
-                      onChange={(e) => setForm((p) => ({ ...p, vibe_keywords: e.target.value }))}
-                      placeholder="例如：慢热、咖啡续命、期待一场大雪"
-                      className="journal-lined w-full rounded-2xl border-2 border-snow-mist px-3.5 py-2 text-base text-ink-navy placeholder:text-sm placeholder:text-ink-soft/60 focus:border-holly-green focus:outline-none disabled:opacity-70"
-                    />
-                  </div>
-                )}
+                {renderStepBody(current)}
               </StampCard>
             </motion.div>
           </AnimatePresence>

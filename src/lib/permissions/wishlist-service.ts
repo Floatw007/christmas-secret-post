@@ -8,7 +8,11 @@ import {
   type AiProfile,
   type IdentityTermTarget,
 } from '@/lib/ai/profile';
-import { questionnaireSchema, type QuestionnaireAnswers } from '@/lib/ai/questionnaire';
+import {
+  parseStoredAnswers,
+  questionnaireSchema,
+  type QuestionnaireAnswers,
+} from '@/lib/ai/questionnaire';
 import { DomainError, getPartySettings, type PartySettingsDto } from '@/lib/permissions/service';
 
 export type GenerateProfileFn = (input: {
@@ -84,7 +88,8 @@ export function getMyWishlist(db: Database.Database, userId: string): MyWishlist
 
   let answers: QuestionnaireAnswers | null = null;
   if (qRow) {
-    answers = JSON.parse(qRow.answers_json) as QuestionnaireAnswers;
+    // Normalizes legacy answers (e.g. single-select scent_food_pref) to the current shape
+    answers = parseStoredAnswers(qRow.answers_json);
   }
 
   const editCount = qRow?.edit_count ?? 0;

@@ -7,7 +7,7 @@ import {
   type AiProfile,
   type IdentityTermTarget,
 } from '@/lib/ai/profile';
-import { type QuestionnaireAnswers } from '@/lib/ai/questionnaire';
+import { parseStoredAnswers } from '@/lib/ai/questionnaire';
 import { DomainError, getPartySettings } from '@/lib/permissions/service';
 import { type GenerateProfileFn } from '@/lib/permissions/wishlist-service';
 
@@ -271,7 +271,10 @@ export async function adminRegenerateProfile(
     throw new DomainError(404, '该成员尚未提交许愿问卷，无法生成画像。');
   }
 
-  const answers = JSON.parse(qRow.answers_json) as QuestionnaireAnswers;
+  const answers = parseStoredAnswers(qRow.answers_json);
+  if (!answers) {
+    throw new DomainError(409, '该成员的许愿问卷格式已过旧，请让 TA 重新提交一次许愿卡。');
+  }
   const settings = getPartySettings(db);
 
   const generateFn: GenerateProfileFn =

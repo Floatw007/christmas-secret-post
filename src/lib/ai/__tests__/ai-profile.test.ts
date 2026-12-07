@@ -1,18 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildProfilePromptMessages,
   containsIdentityLeak,
   generateAiProfile,
   scanProfileForPii,
   type AiProfile,
 } from '@/lib/ai/profile';
-import { questionnaireSchema, type QuestionnaireAnswers } from '@/lib/ai/questionnaire';
+import {
+  parseStoredAnswers,
+  questionnaireSchema,
+  type QuestionnaireAnswers,
+} from '@/lib/ai/questionnaire';
 import { DomainError } from '@/lib/permissions/service';
 
 const SAMPLE_ANSWERS: QuestionnaireAnswers = {
   gift_vibe: ['实用日常', '颜值治愈'],
   daily_scenes: ['打工续命', '咖啡茶饮党'],
+  interest_tags: ['文具手账', '电影剧集'],
   aesthetic_style: '暖系复古可爱',
-  scent_food_pref: '偏爱咖啡茶饮零食',
+  color_prefs: ['森林绿', '奶油白米色'],
+  scent_food_pref: ['偏爱咖啡茶饮零食'],
   size_avoid_tags: ['别送杯子水壶'],
   absolute_taboos: '对芒果过敏，不要太占桌面空间的摆件',
   recent_wishlist_hint: '冬天在工位手冷，想喝热乎乎但不用洗太多器具的饮品',
@@ -55,8 +62,22 @@ const VALID_PROFILE: AiProfile = {
 };
 
 describe('questionnaire validation, AI generation & PII scan', () => {
-  it('validates the 8-question schema and rejects out-of-range inputs', () => {
+  it('validates the 10-question schema and rejects out-of-range inputs', () => {
     expect(questionnaireSchema.safeParse(SAMPLE_ANSWERS).success).toBe(true);
+
+    expect(
+      questionnaireSchema.safeParse({
+        ...SAMPLE_ANSWERS,
+        interest_tags: ['动漫二次元', '游戏电竞', '音乐演出', '电影剧集', '摄影拍照'],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      questionnaireSchema.safeParse({
+        ...SAMPLE_ANSWERS,
+        scent_food_pref: [],
+      }).success,
+    ).toBe(false);
 
     expect(
       questionnaireSchema.safeParse({
@@ -78,6 +99,34 @@ describe('questionnaire validation, AI generation & PII scan', () => {
         absolute_taboos: 'a'.repeat(121),
       }).success,
     ).toBe(false);
+  });
+
+  it('enforces gender-neutral TA pronouns and includes Q3/Q5 answers in prompt messages', () => {
+    const [systemMsg, userMsg] = buildProfilePromptMessages(SAMPLE_ANSWERS, '80~150 元');
+    expect(systemMsg.content).toContain('TA');
+    expect(systemMsg.content).toContain('严禁猜测或暗示性别');
+    expect(systemMsg.content).toContain('绝不出现「他」「她」');
+    expect(userMsg.content).toContain('文具手账、电影剧集');
+    expect(userMsg.content).toContain('森林绿、奶油白米色');
+  });
+
+  it('normalizes legacy stored answers (single-select scent, missing new questions)', () => {
+    const legacy = {
+      gift_vibe: ['实用日常'],
+      daily_scenes: ['打工续命'],
+      aesthetic_style: '干净极简耐看',
+      scent_food_pref: '喜欢香薰与护手霜',
+      size_avoid_tags: [],
+      absolute_taboos: '暂无特别禁忌',
+      recent_wishlist_hint: '想要一盏床头小夜灯',
+      vibe_keywords: '松弛',
+    };
+    const parsed = parseStoredAnswers(JSON.stringify(legacy));
+    expect(parsed).not.toBeNull();
+    expect(parsed?.scent_food_pref).toEqual(['喜欢香薰与护手霜']);
+    expect(parsed?.interest_tags).toEqual([]);
+    expect(parsed?.color_prefs).toEqual([]);
+    expect(parseStoredAnswers('{ broken json')).toBeNull();
   });
 
   it('parses fenced JSON, retries malformed responses, and falls back when response_format is unsupported', async () => {

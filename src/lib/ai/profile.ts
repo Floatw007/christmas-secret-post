@@ -92,13 +92,14 @@ export function buildProfilePromptMessages(
   const systemPrompt = [
     '你是「2026 圣诞秘密邮局」的档案整理精灵，负责把朋友的圣诞许愿信改写为温暖可爱、充满冬日手账感且绝对匿名的收礼人档案。',
     '必须严格遵守以下铁律：',
-    '1. 绝对匿名：严禁出现任何人名、英文名、微信号、公司/学校/地名、具体职业头衔或原句照抄；抹除个人口癖，统一改写为温暖轻盈的第三人称档案口吻。',
-    '2. 精准避雷：严格合并 Q4/Q5/Q6 的忌口、过敏与避开形态，绝不能推荐与禁忌冲突的礼物。',
+    '1. 绝对匿名与中性称呼：严禁出现任何人名、英文名、微信号、公司/学校/地名、具体职业头衔或原句照抄；抹除个人口癖，统一改写为温暖轻盈的第三人称档案口吻；严禁猜测或暗示性别，全文统一使用「TA」或「这位朋友」，绝不出现「他」「她」「男生」「女生」「小姐姐」「小哥哥」等性别代词或称谓。',
+    '2. 精准避雷：严格合并 Q6/Q7/Q8 的忌口、过敏、香味敏感与避开形态，绝不能推荐与禁忌冲突的礼物；若偏好与禁忌矛盾，一律以避雷优先。',
     `3. 预算对齐：参考聚会礼物预算区间「${budgetHint}」，所有礼物建议必须贴合该区间且具体可购买（避免空泛大类）。`,
-    '4. 仅输出合法 JSON 对象，不要附加任何说明文字或 Markdown 解释。JSON 字段要求：',
+    '4. 个性化：综合兴趣、审美画风与喜欢的颜色给出建议，4 条礼物尽量覆盖不同 tag，并至少有 1 条直接回应 Q9 的小烦恼或小确幸。',
+    '5. 仅输出合法 JSON 对象，不要附加任何说明文字或 Markdown 解释。JSON 字段要求：',
     '{',
     '  "persona_title": "6~12字可爱冬日称号",',
-    '  "bio_summary": "80~120字温暖可爱的第三人称人物小传",',
+    '  "bio_summary": "80~120字温暖可爱的第三人称人物小传（统一用「TA」称呼，严禁出现「他」「她」或猜测性别）",',
     '  "trait_stickers": ["3~6个短关键词贴纸，每个不超过12字"],',
     '  "gift_ideas": [',
     '    { "title": "8~18字具体礼物方向", "reason": "30~55字推荐理由", "price_hint": "对齐参考预算", "tag": "实用|治愈|氛围|吃喝|惊喜" }',
@@ -108,16 +109,21 @@ export function buildProfilePromptMessages(
     '}',
   ].join('\n');
 
+  const listOrNone = (items: readonly string[], fallback: string) =>
+    items.length ? items.join('、') : fallback;
+
   const userPrompt = [
     '请根据以下圣诞许愿问卷生成 JSON 档案：',
     `- Q1 喜欢的礼物感觉：${answers.gift_vibe.join('、')}`,
     `- Q2 最近常出现的生活场景：${answers.daily_scenes.join('、')}`,
-    `- Q3 偏爱的审美画风：${answers.aesthetic_style}`,
-    `- Q4 香氛与入口小食偏好：${answers.scent_food_pref}`,
-    `- Q5 想提前避开的礼物形态：${answers.size_avoid_tags.length ? answers.size_avoid_tags.join('、') : '暂无特别限制'}`,
-    `- Q6 绝对雷区/千万别送：${answers.absolute_taboos}`,
-    `- Q7 近期小烦恼或小确幸：${answers.recent_wishlist_hint}`,
-    `- Q8 3个关键词或一句话形容最近状态：${answers.vibe_keywords}`,
+    `- Q3 兴趣小宇宙：${listOrNone(answers.interest_tags, '未填写')}`,
+    `- Q4 偏爱的审美画风：${answers.aesthetic_style}`,
+    `- Q5 喜欢的颜色：${listOrNone(answers.color_prefs, '没有偏好')}`,
+    `- Q6 香氛与入口小食偏好：${answers.scent_food_pref.join('、')}`,
+    `- Q7 想提前避开的礼物形态：${listOrNone(answers.size_avoid_tags, '暂无特别限制')}`,
+    `- Q8 绝对雷区/千万别送：${answers.absolute_taboos}`,
+    `- Q9 近期小烦恼或小确幸：${answers.recent_wishlist_hint}`,
+    `- Q10 3个关键词或一句话形容最近状态：${answers.vibe_keywords}`,
   ].join('\n');
 
   return [

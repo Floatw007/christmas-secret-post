@@ -89,6 +89,6 @@ export function buildWeChatInviteText(params: {
     `你的专属邮票账号：${params.username}`,
     `初始口令：${params.password}`,
     `聚会日期：${params.partyDate} ｜ 参考礼物预算：${params.budgetHint}`,
-    '登录后记得填写 8 题圣诞许愿信，拆信和送礼全程严格保密哦~',
+    '登录后记得填写 10 题圣诞许愿信，拆信和送礼全程严格保密哦~',
   ].join('\n');
 }

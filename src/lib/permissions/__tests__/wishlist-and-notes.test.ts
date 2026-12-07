@@ -30,8 +30,10 @@ import {
 const ANSWERS: QuestionnaireAnswers = {
   gift_vibe: ['实用日常', '居家氛围'],
   daily_scenes: ['宅家追剧打游戏', '阅读手作画画'],
+  interest_tags: ['文具手账'],
   aesthetic_style: '暖系复古可爱',
-  scent_food_pref: '喜欢香薰与护手霜',
+  color_prefs: [],
+  scent_food_pref: ['喜欢香薰与护手霜'],
   size_avoid_tags: ['别送衣物鞋帽'],
   absolute_taboos: '对花生过敏，请勿送坚果零食',
   recent_wishlist_hint: '想要一盏适合床头看书的小夜灯或木质香氛蜡烛',
