@@ -9,7 +9,9 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "seed:admin": "tsx src/lib/db/seed-admin.ts"
+    "seed:admin": "tsx src/lib/db/seed-admin.ts",
+    "backup:db": "node scripts/backup-sqlite.mjs",
+    "gen:secret": "node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
   },
   "dependencies": {
     "@fontsource/long-cang": "^5.3.1",

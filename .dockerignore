@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data
+backups
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.tsbuildinfo
+圣诞主题设计资源大全.md

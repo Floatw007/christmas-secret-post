@@ -16,6 +16,7 @@ import {
   PostmarkStamp,
   ReindeerPostmanSticker,
 } from '@/components/scrapbook/Stickers';
+import { copyTextToClipboard } from '@/lib/clipboard';
 import { burstGiftSparkle } from '@/lib/confetti';
 import type { MeResponse, RecipientResponse } from '@/lib/client-types';
 
@@ -61,12 +62,10 @@ export default function RecipientPage() {
   };
 
   const handleCopyCodename = async (codename: string) => {
-    try {
-      await navigator.clipboard.writeText(codename);
+    const ok = await copyTextToClipboard(codename);
+    if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard fallback ignored
     }
   };
 

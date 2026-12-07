@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { StampCard, WaxSealButton } from '@/components/scrapbook/ScrapbookPrimitives';
+import { copyTextToClipboard } from '@/lib/clipboard';
 import type { AdminParticipantDto, PartySettingsDto } from '@/lib/permissions/service';
 
 interface InviteBanner {
@@ -143,12 +144,10 @@ export function MembersTab({
   };
 
   const copyInvite = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyTextToClipboard(text);
+    if (ok) {
       setCopiedInvite(true);
       setTimeout(() => setCopiedInvite(false), 2000);
-    } catch {
-      // Clipboard fallback ignored
     }
   };
 

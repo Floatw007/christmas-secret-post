@@ -1,7 +1,7 @@
 # 🎄 圣诞秘密邮局 — 圣诞匿名送礼网站
 
 > 最后更新：2026-12-07 ｜ 聚会日期：2026-12-25（朋友聚会，5~15 人）｜ 目标开放拆信：2026-12-15 ~ 12-18
-> 当前阶段：**Milestone 3 已完成**，准备进入 Milestone 4（自有服务器 HTTPS 部署与微信真机验收）
+> 当前阶段：**Milestone 4 已完成**（支持无域名 IP + 端口自部署，详见 [docs/DEPLOY.md](./docs/DEPLOY.md)）
 
 ---
 
@@ -43,9 +43,11 @@
 - **Milestone 1（工程骨架与安全底座）**：Next.js + SQLite Schema + scrypt/HMAC-SHA256 会话认证 + 匿名隔离服务 + 邮局长成员/配对 API + 单元测试
 - **Milestone 2（问卷、AI 画像与小纸条后端）**：8 题问卷校验、OpenCode DeepSeek v4.1 Flash 画像生成与 PII 实名扫描、邮局长审阅与批量派发、线下对照表、匿名小纸条一问一答及越权防护测试
 - **Milestone 3（Neon 主导明快雪夜灯火村视觉与灵动 3D 信封全套手机 UI）**：完成 v2 雪夜灯火村 Design System、方案 1 扁平几何活场景角色（巡航雪橇圣诞老人、眨眼小驯鹿、雪松红屋与可点按彩灯）、方案 B 本地手写字体（`Long Cang` + `LXGW WenKai Lite` + `Patrick Hand`）、3D 拆信封与星雪绽放、6 个参与者手机页面及 4 标签邮局长工作台 `/admin`
+- **Milestone 4（IP + 端口生产部署包与 HTTP 兼容收尾）**：完成 HTTP 剪贴板降级兼容工具、`Dockerfile` / `docker-compose.yml` / PM2 单实例配置、SQLite 在线热备脚本 `backup:db` 及 [docs/DEPLOY.md](./docs/DEPLOY.md) 无域名上线手册
 
-### ⬜ 下一步待办
-- [ ] Milestone 4：自有服务器 HTTPS 部署、微信真机实测与发号上线
+### ⬜ 上线前准备
+- [ ] 将代码上传至自有服务器并配置 `.env`（`COOKIE_SECURE=false`、`APP_BASE_URL=http://<IP>:<端口>`、`SESSION_SECRET`、`LLM_API_KEY`）
+- [ ] 安全组放行端口并用 Docker Compose 或 PM2 启动，访问 `http://<IP>:<端口>/login` 完成发号与实测
 
 ---
 
@@ -65,7 +67,12 @@ npm run dev
 .
 ├── AGENTS.md                        # 模型分工与开发验证红线
 ├── .agents/agents/verifier.md       # Hydrogen 只读代码审核员配置
+├── Dockerfile                       # 生产多阶段构建镜像（含 better-sqlite3 原生编译）
+├── docker-compose.yml               # 一键启动配置（挂载 ./data 与 ./backups）
+├── deploy/ecosystem.config.cjs      # PM2 单实例部署配置
+├── scripts/backup-sqlite.mjs        # SQLite WAL 在线热备脚本（npm run backup:db）
 ├── README.md                        # 本文件：项目总览与进度
 ├── docs/SPEC.md                     # Neon 完整终稿策划（视觉/页面/DB/Prompt/权限）
+├── docs/DEPLOY.md                   # 自有服务器部署与运维指南（IP+端口模式）
 └── 圣诞主题设计资源大全.md            # 圣诞视觉与动效素材调研（约 160 条链接）
 ```

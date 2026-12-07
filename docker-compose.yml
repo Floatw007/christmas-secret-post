@@ -1,0 +1,19 @@
+services:
+  xmas-post:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: christmas-secret-post
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+      DATABASE_PATH: /app/data/xmas-post.db
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
