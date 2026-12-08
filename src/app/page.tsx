@@ -16,6 +16,9 @@ import {
   SnowglobeSticker,
   WinterStampSticker,
 } from '@/components/scrapbook/Stickers';
+import { FloatingSnowballProgress } from '@/components/winter/FloatingSnowballProgress';
+import { ChristmasRibbonTitle } from '@/components/winter/ChristmasRibbonTitle';
+import { DraggableBubble } from '@/components/winter/DraggableBubble';
 import { burstSnowFlurry } from '@/lib/confetti';
 import type { MeResponse } from '@/lib/client-types';
 
@@ -72,13 +75,13 @@ export default function HomePage() {
   const recipientLabel =
     me.recipientStatus === 'ready'
       ? me.user.hasOpenedLetter
-        ? '已启封 · 随时查看档案或寄纸条'
-        : '✨ 密信已送达！点我拆开封口'
+        ? '已启封 · 查看档案或寄纸条'
+        : '✨ 密信已送达 · 点我拆封'
       : me.recipientStatus === 'pending_review'
-        ? '对方已写完，邮局长正在盖章把关'
+        ? '邮局长审阅中'
         : me.recipientStatus === 'waiting_questionnaire'
-          ? '你的神秘收礼人还在写许愿卡~'
-          : '等待邮局长分配神秘收礼对象';
+          ? '对方正在填写许愿卡'
+          : '等待配对';
 
   const steps = [
     {
@@ -110,23 +113,27 @@ export default function HomePage() {
   return (
     <MobileShell
       title={me.partySettings.partyTitle}
-      subtitle={`参考预算：${me.partySettings.budgetHint}`}
+      titleSlot={<ChristmasRibbonTitle />}
+      floatingControls
       isAdmin={me.user.role === 'admin'}
       unreadNotesCount={me.unreadReceivedNotesCount}
       recipientReady={recipientReady && !me.user.hasOpenedLetter}
-      rightSlot={
-        <Link
-          href="/settings"
-          aria-label="个人账户设置"
-          className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white/50 bg-white/20 text-base text-white backdrop-blur-md shadow-jelly-sm"
-        >
-          ⚙️
-        </Link>
-      }
     >
+      <DraggableBubble
+        storageKey="xmas-float-settings-v1"
+        ariaLabel="个人账户设置（可拖动）"
+        onTap={() => router.push('/settings')}
+        initial={(vw, vh) => {
+          const stageLeft = Math.max(0, Math.floor((vw - 430) / 2));
+          return { x: stageLeft + 70, y: vh - 156 };
+        }}
+      >
+        ⚙️
+      </DraggableBubble>
+
       <div className="space-y-4">
         {/* Hero Identity & Interactive Snowglobe Countdown Card */}
-        <StampCard tape="gold" tapeAlign="right" className="overflow-hidden">
+        <StampCard tape="gold" tapeAlign="left" className="overflow-hidden">
           <PostmarkStamp
             dateLabel={me.partySettings.partyDate.replaceAll('-', '.')}
             className="pointer-events-none absolute -right-2 -top-2 h-20 w-20 rotate-12 opacity-40"
@@ -154,17 +161,15 @@ export default function HomePage() {
               </h2>
               <p className="mt-0.5 text-xs font-medium text-ink-soft">
                 账号：{me.user.username}
-                {me.user.role === 'admin' ? ' · 邮局长' : ''} · 点雪球可下雪 ❄️
+                {me.user.role === 'admin' ? ' · 邮局长' : ''}
               </p>
             </div>
           </div>
 
           <div className="mt-4 flex items-center justify-between rounded-2xl bg-gradient-to-r from-night-sky to-night-light px-4 py-3 text-white shadow-jelly-sm">
             <div>
-              <p className="text-xs font-bold text-star-gold">距圣诞线下交换礼物</p>
-              <p className="text-[11px] font-medium text-ice-blue">
-                {me.partySettings.partyDate} · 线下贴代号签分发
-              </p>
+              <p className="text-xs font-bold text-star-gold">距圣诞交换礼物</p>
+              <p className="text-[11px] font-medium text-ice-blue">{me.partySettings.partyDate}</p>
             </div>
             <div className="flex items-baseline gap-1 rounded-xl bg-white/15 px-3 py-1 backdrop-blur-sm">
               <span className="font-festive text-2xl font-extrabold text-star-gold">{daysLeft}</span>
@@ -175,12 +180,6 @@ export default function HomePage() {
 
         {/* Open Christmas Envelope Desktop: 3 Extractable Theme Postcards */}
         <div className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h3 className="font-journal text-sm font-extrabold text-white drop-shadow-sm">
-              📮 从我的圣诞信封里抽出明信片
-            </h3>
-            <span className="text-[11px] font-semibold text-ice-blue">轻点卡片展开</span>
-          </div>
 
           {/* Postcard 1: My Wishlist Card */}
           <Link href="/wishlist" className="block">
@@ -210,7 +209,7 @@ export default function HomePage() {
                       </span>
                     </div>
                     <p className="mt-1 text-xs font-medium text-ink-soft">
-                      10 道有趣小题，AI 为你生成匿名送礼档案
+                      10 题生成匿名送礼档案
                     </p>
                   </div>
                 </div>
@@ -279,8 +278,8 @@ export default function HomePage() {
                     </div>
                     <p className="mt-1 text-xs font-medium text-ink-soft">
                       {me.unreadReceivedNotesCount > 0
-                        ? '你的神秘送礼人悄悄发来一条追问，快匿名回复~'
-                        : '查看并回复来自神秘圣诞老人的匿名提问'}
+                        ? '收到一条匿名追问，去回复'
+                        : '来自圣诞老人的匿名提问'}
                     </p>
                   </div>
                 </div>
@@ -292,40 +291,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* Compact 4-Step Journey Card */}
-        <StampCard tape="pine" tapeAlign="center" className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h3 className="font-journal text-sm font-extrabold text-ink-navy">
-              🎄 圣诞送礼手账进度
-            </h3>
-            <span className="rounded-full bg-snow-hill px-2.5 py-0.5 text-[10px] font-bold text-ink-soft">
-              双向匿名 · 永不揭晓
-            </span>
-          </div>
-
-          <div className="space-y-2">
-            {steps.map((step) => (
-              <Link
-                key={step.num}
-                href={step.href}
-                className={`flex items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-xs font-bold transition-colors ${
-                  step.done
-                    ? 'border-holly-green/30 bg-holly-soft/70 text-holly-deep'
-                    : 'border-snow-mist bg-snow-hill/60 text-ink-navy hover:bg-white'
-                }`}
-              >
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold ${
-                    step.done ? 'bg-holly-green text-white' : 'bg-white text-ink-soft shadow-sm'
-                  }`}
-                >
-                  {step.done ? '✓' : step.num}
-                </span>
-                <span className="flex-1">{step.title}</span>
-              </Link>
-            ))}
-          </div>
-        </StampCard>
+        <FloatingSnowballProgress steps={steps} />
       </div>
     </MobileShell>
   );

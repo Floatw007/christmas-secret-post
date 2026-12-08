@@ -109,11 +109,11 @@ export default function LoginPage() {
             <h1 className="mt-2 font-handwriting text-[44px] font-normal leading-tight text-white [text-shadow:0_3px_0_#B81F2D,0_8px_18px_rgba(11,29,64,0.45)]">
               圣诞秘密邮局
             </h1>
-            <p className="mt-1.5 font-journal text-[14px] font-normal text-white/85">
-              {envelopeOpen
-                ? '输入微信收到的邮票账号，抽出你的专属手账'
-                : '轻点金色火漆，拆开你的圣诞密信'}
-            </p>
+            {envelopeOpen && (
+              <p className="mt-1.5 font-journal text-[14px] font-normal text-white/85">
+                输入微信收到的邮票账号
+              </p>
+            )}
           </div>
         </div>
 
@@ -329,13 +329,6 @@ export default function LoginPage() {
             <ChristmasCountdown />
           </div>
         )}
-        </div>
-
-        {/* Footer reassurance */}
-        <div className="text-center">
-          <p className="inline-block rounded-full bg-night-deep/45 px-4 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur-sm">
-            🎄 全程双向匿名 · 礼物线下贴圣诞代号签交换
-          </p>
         </div>
       </div>
     </MobileShell>

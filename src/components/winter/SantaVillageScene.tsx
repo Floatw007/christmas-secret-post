@@ -148,22 +148,32 @@ const STAR_DUST = [
   { left: '89%', top: '64%', o: 0.3 },
 ];
 
-export function TwinklingSkyLayer({ showVillage = true }: { showVillage?: boolean }) {
+export function TwinklingSkyLayer({
+  showVillage = true,
+  showMoon = true,
+}: {
+  showVillage?: boolean;
+  showMoon?: boolean;
+}) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-      {/* Soft moon halo */}
-      <div className="absolute right-0 top-6 h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(255,224,138,0.32)_0%,rgba(255,224,138,0.08)_45%,transparent_70%)]" />
+      {showMoon && (
+        <>
+          {/* Soft moon halo */}
+          <div className="absolute right-0 top-6 h-24 w-24 rounded-full bg-[radial-gradient(circle,rgba(255,224,138,0.32)_0%,rgba(255,224,138,0.08)_45%,transparent_70%)]" />
 
-      {/* True SVG Glowing Crescent Moon (zero background-color mismatch) */}
-      <svg
-        viewBox="0 0 56 56"
-        className="absolute right-5 top-11 h-14 w-14 drop-shadow-[0_0_16px_rgba(255,202,58,0.7)]"
-      >
-        <path
-          d="M35 8 A20 20 0 1 0 47 38 A15.5 15.5 0 1 1 35 8 Z"
-          fill="#FFCA3A"
-        />
-      </svg>
+          {/* True SVG Glowing Crescent Moon (zero background-color mismatch) */}
+          <svg
+            viewBox="0 0 56 56"
+            className="absolute right-5 top-11 h-14 w-14 drop-shadow-[0_0_16px_rgba(255,202,58,0.7)]"
+          >
+            <path
+              d="M35 8 A20 20 0 1 0 47 38 A15.5 15.5 0 1 1 35 8 Z"
+              fill="#FFCA3A"
+            />
+          </svg>
+        </>
+      )}
 
       {/* Far static star dust */}
       {STAR_DUST.map((dot, idx) => (

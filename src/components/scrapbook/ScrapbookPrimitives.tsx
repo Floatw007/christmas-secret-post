@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ChristmasLightsBar, TwinklingSkyLayer } from '@/components/winter/SantaVillageScene';
+import { DraggableBubble } from '@/components/winter/DraggableBubble';
 import { burstSnowFlurry } from '@/lib/confetti';
 
 export function WashiTape({
@@ -124,6 +125,8 @@ export function MobileShell({
   unreadNotesCount = 0,
   recipientReady = false,
   rightSlot,
+  titleSlot,
+  floatingControls = false,
   showVillage = true,
 }: {
   children: React.ReactNode;
@@ -134,6 +137,9 @@ export function MobileShell({
   unreadNotesCount?: number;
   recipientReady?: boolean;
   rightSlot?: React.ReactNode;
+  titleSlot?: React.ReactNode;
+  /** 为 true 时顶栏只放标题（占满整宽），❄️ 改为可自由拖动的悬浮按钮，rightSlot 不再渲染 */
+  floatingControls?: boolean;
   showVillage?: boolean;
 }) {
   const [snowBurst, setSnowBurst] = useState(false);
@@ -165,8 +171,8 @@ export function MobileShell({
   return (
     <div className="winter-night-backdrop min-h-dvh w-full">
       <div className="winter-sky-stage relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col overflow-x-clip shadow-2xl">
-        {/* Starry sky + glowing moon + snowy village silhouette */}
-        <TwinklingSkyLayer showVillage={showVillage} />
+        {/* Starry sky + glowing moon (hidden on inner headers with top-right buttons) + snowy village */}
+        <TwinklingSkyLayer showVillage={showVillage} showMoon={!title} />
 
         {/* Hanging glowing Christmas fairy lights */}
         <ChristmasLightsBar />
@@ -180,15 +186,49 @@ export function MobileShell({
         />
 
         {/* Optional luminous winter header */}
-        {title && (
-          <header className="relative z-20 flex items-center justify-between px-5 pb-2 pt-1">
-            <div className="min-w-0 pr-2">
-              <p className="font-festive text-[10px] font-extrabold uppercase tracking-[0.22em] text-star-gold">
-                NORTH POLE · SECRET POST
-              </p>
-              <h1 className="truncate font-journal text-[22px] font-extrabold leading-tight text-white drop-shadow-sm">
+        {title && floatingControls && (
+          <header className="relative z-20 -mx-0 pb-1 pt-0.5">
+            {titleSlot ? (
+              <>
+                <h1 className="sr-only">{title}</h1>
+                {titleSlot}
+              </>
+            ) : (
+              <h1 className="truncate px-5 font-journal text-[22px] font-extrabold leading-tight text-white drop-shadow-sm">
                 {title}
               </h1>
+            )}
+            {subtitle && <p className="mt-0.5 px-5 text-xs font-medium text-ice-blue">{subtitle}</p>}
+          </header>
+        )}
+
+        {floatingControls && (
+          <DraggableBubble
+            storageKey="xmas-float-snow-v1"
+            ariaLabel="点一下下场雪（可拖动）"
+            onTap={triggerSnowBurst}
+            initial={(vw, vh) => {
+              const stageLeft = Math.max(0, Math.floor((vw - 430) / 2));
+              return { x: stageLeft + 16, y: vh - 156 };
+            }}
+          >
+            ❄️
+          </DraggableBubble>
+        )}
+
+        {title && !floatingControls && (
+          <header className="relative z-20 flex items-center justify-between px-5 pb-2 pt-1">
+            <div className="min-w-0 flex-1 pr-2">
+              {titleSlot ? (
+                <>
+                  <h1 className="sr-only">{title}</h1>
+                  {titleSlot}
+                </>
+              ) : (
+                <h1 className="truncate font-journal text-[22px] font-extrabold leading-tight text-white drop-shadow-sm">
+                  {title}
+                </h1>
+              )}
               {subtitle && <p className="mt-0.5 text-xs font-medium text-ice-blue">{subtitle}</p>}
             </div>
             <div className="flex shrink-0 items-center gap-2">
