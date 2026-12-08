@@ -8,6 +8,9 @@ import { ChristmasLightsBar, TwinklingSkyLayer } from '@/components/winter/Santa
 import { DraggableBubble } from '@/components/winter/DraggableBubble';
 import { burstSnowFlurry } from '@/lib/confetti';
 
+/** 底部悬浮导航栏占用的高度（含安全区留白），雪村需整体抬高这么多才不会被挡住 */
+export const NAV_CLEARANCE = 84;
+
 export function WashiTape({
   variant = 'plaid',
   className = '',
@@ -172,7 +175,7 @@ export function MobileShell({
     <div className="winter-night-backdrop min-h-dvh w-full">
       <div className="winter-sky-stage relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col overflow-x-clip shadow-2xl">
         {/* Starry sky + glowing moon (hidden on inner headers with top-right buttons) + snowy village */}
-        <TwinklingSkyLayer showVillage={showVillage} showMoon={!title} />
+        <TwinklingSkyLayer showVillage={showVillage} showMoon={!title} villageLift={showNav ? NAV_CLEARANCE : 0} />
 
         {/* Hanging glowing Christmas fairy lights */}
         <ChristmasLightsBar />
@@ -204,12 +207,12 @@ export function MobileShell({
 
         {floatingControls && (
           <DraggableBubble
-            storageKey="xmas-float-snow-v1"
+            storageKey="xmas-float-snow-v2"
             ariaLabel="点一下下场雪（可拖动）"
             onTap={triggerSnowBurst}
-            initial={(vw, vh) => {
-              const stageLeft = Math.max(0, Math.floor((vw - 430) / 2));
-              return { x: stageLeft + 16, y: vh - 156 };
+            initial={(vw) => {
+              const stageRight = Math.min(vw, Math.floor((vw + 430) / 2));
+              return { x: stageRight - 60, y: 86 };
             }}
           >
             ❄️

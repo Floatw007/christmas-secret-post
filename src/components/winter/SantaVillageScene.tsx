@@ -151,9 +151,12 @@ const STAR_DUST = [
 export function TwinklingSkyLayer({
   showVillage = true,
   showMoon = true,
+  villageLift = 0,
 }: {
   showVillage?: boolean;
   showMoon?: boolean;
+  /** 底部有固定导航栏时，把雪村整体抬高的像素数；导航栏后方补一段雪地 */
+  villageLift?: number;
 }) {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -205,11 +208,20 @@ export function TwinklingSkyLayer({
         </svg>
       ))}
 
+      {/* Snow ground continuing behind the bottom nav when the village is lifted */}
+      {showVillage && villageLift > 0 && (
+        <div
+          className="absolute bottom-0 left-0 w-full bg-[#EFF7FF]/95"
+          style={{ height: villageLift + 1 }}
+        />
+      )}
+
       {/* Scheme 1 Snowy Emerald Pines + Glowing Red Cottage Village */}
       {showVillage && (
         <svg
           viewBox="0 0 430 148"
-          className="absolute bottom-0 left-0 h-[150px] w-full"
+          className="absolute left-0 h-[150px] w-full"
+          style={{ bottom: villageLift }}
           preserveAspectRatio="none"
         >
           {/* Far misty blue hills with distant pine silhouettes */}

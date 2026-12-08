@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { burstSnowballChip, burstSnowballExplosion } from '@/lib/confetti';
+import { NAV_CLEARANCE } from '@/components/scrapbook/ScrapbookPrimitives';
 
 export interface ProgressStepItem {
   num: string;
@@ -89,10 +90,13 @@ export function FloatingSnowballProgress({ steps }: { steps: ProgressStepItem[] 
     const w = window.innerWidth;
     const h = window.innerHeight;
     setViewport({ w, h });
-    const stageRight = Math.min(w, Math.floor((w + 430) / 2));
+    // 默认停在雪村中间的空雪地上（左侧松树与右侧红屋之间），不遮挡房子和树
+    const stageW = Math.min(w, 430);
+    const stageLeft = Math.max(0, Math.floor((w - 430) / 2));
+    const fieldCenterX = stageLeft + (196 / 430) * stageW;
     setPos({
-      x: clamp(stageRight - BALL_SIZE - 16, EDGE_PAD, w - BALL_SIZE - EDGE_PAD),
-      y: clamp(h - 172, EDGE_PAD, h - BALL_SIZE - EDGE_PAD),
+      x: clamp(fieldCenterX - BALL_SIZE / 2, EDGE_PAD, w - BALL_SIZE - EDGE_PAD),
+      y: clamp(h - NAV_CLEARANCE - BALL_SIZE - 6, EDGE_PAD, h - BALL_SIZE - EDGE_PAD),
     });
 
     const onResize = () => {

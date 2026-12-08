@@ -120,12 +120,12 @@ export default function HomePage() {
       recipientReady={recipientReady && !me.user.hasOpenedLetter}
     >
       <DraggableBubble
-        storageKey="xmas-float-settings-v1"
+        storageKey="xmas-float-settings-v2"
         ariaLabel="个人账户设置（可拖动）"
         onTap={() => router.push('/settings')}
-        initial={(vw, vh) => {
-          const stageLeft = Math.max(0, Math.floor((vw - 430) / 2));
-          return { x: stageLeft + 70, y: vh - 156 };
+        initial={(vw) => {
+          const stageRight = Math.min(vw, Math.floor((vw + 430) / 2));
+          return { x: stageRight - 112, y: 86 };
         }}
       >
         ⚙️
