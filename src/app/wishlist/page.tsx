@@ -28,6 +28,7 @@ const DEFAULT_FORM: QuestionnaireAnswers = {
   gift_vibe: [],
   daily_scenes: [],
   interest_tags: [],
+  interest_detail: '',
   aesthetic_style: '都可以看缘分',
   color_prefs: [],
   scent_food_pref: [],
@@ -51,7 +52,6 @@ interface StepBase {
   title: string;
   badge: string;
   emoji: string;
-  hint: string;
 }
 
 type StepDef =
@@ -60,7 +60,6 @@ type StepDef =
       field: MultiField;
       options: readonly string[];
       min: number;
-      max: number;
       tone: Tone;
       requiredMsg?: string;
     })
@@ -82,12 +81,10 @@ const STEPS: readonly StepDef[] = [
     field: 'gift_vibe',
     options: GIFT_VIBE_OPTIONS,
     min: 1,
-    max: 3,
     tone: 'green',
     title: '最偏爱哪类圣诞礼物感觉？',
-    badge: '多选 1~3 项',
+    badge: '多选',
     emoji: '🎁',
-    hint: '收到礼物那一刻，你最希望心里冒出哪种感觉？',
     requiredMsg: '请至少选择 1 项你偏爱的礼物感觉~',
   },
   {
@@ -95,12 +92,10 @@ const STEPS: readonly StepDef[] = [
     field: 'daily_scenes',
     options: DAILY_SCENES_OPTIONS,
     min: 1,
-    max: 3,
     tone: 'green',
     title: '最近最常出现的生活场景？',
-    badge: '多选 1~3 项',
+    badge: '多选',
     emoji: '☕',
-    hint: '礼物最好能出现在你每天真实会用到的地方。',
     requiredMsg: '请至少选择 1 项日常场景~',
   },
   {
@@ -108,12 +103,10 @@ const STEPS: readonly StepDef[] = [
     field: 'interest_tags',
     options: INTEREST_OPTIONS,
     min: 0,
-    max: 4,
     tone: 'green',
     title: '你的兴趣小宇宙里有什么？',
-    badge: '可选 0~4 项',
+    badge: '可多选',
     emoji: '🪐',
-    hint: '选几个最近真正在投入的爱好，没有也可以直接跳过。',
   },
   {
     kind: 'single',
@@ -122,31 +115,26 @@ const STEPS: readonly StepDef[] = [
     title: '更戳你的审美画风是？',
     badge: '单选',
     emoji: '🎨',
-    hint: '决定礼物和包装的整体风格。',
   },
   {
     kind: 'multi',
     field: 'color_prefs',
     options: COLOR_PREF_OPTIONS,
     min: 0,
-    max: 3,
     tone: 'gold',
     title: '偏爱哪些颜色？',
-    badge: '可选 0~3 项',
+    badge: '可多选',
     emoji: '🖍️',
-    hint: '帮送礼人挑款式和包装配色。',
   },
   {
     kind: 'multi',
     field: 'scent_food_pref',
     options: SCENT_FOOD_PREF_OPTIONS,
     min: 1,
-    max: 3,
     tone: 'gold',
     title: '关于香氛和入口小食？',
-    badge: '多选 1~3 项',
+    badge: '多选',
     emoji: '🍪',
-    hint: '喜欢什么、对什么敏感，都可以勾上。',
     requiredMsg: '请至少选择 1 项香氛或吃喝偏好~',
   },
   {
@@ -154,25 +142,22 @@ const STEPS: readonly StepDef[] = [
     field: 'size_avoid_tags',
     options: SIZE_AVOID_OPTIONS,
     min: 0,
-    max: 4,
     tone: 'coral',
     title: '想提前避开的礼物形态？',
-    badge: '可选 0~4 项',
+    badge: '可多选',
     emoji: '🛡️',
-    hint: '这些会被 AI 当成硬性避雷条件。',
   },
   {
     kind: 'text',
     field: 'absolute_taboos',
     maxLength: 120,
     rows: 4,
-    placeholder: '如过敏源、忌口、已经太多或绝不想要的东西...',
-    chips: ['对坚果过敏', '海鲜过敏', '不吃辣', '酒精过敏', '不喜欢毛绒质感', '不要香味太浓', '不要太幼稚的'],
+    placeholder: '如过敏源、忌口、已经太多或绝不想要的东西（勿写真实姓名）...',
+    chips: ['坚果过敏', '不吃辣', '别送浓香', '酒精过敏'],
     replaceChip: '暂无特别禁忌',
     title: '绝对雷区 / 千万别送',
-    badge: '必填手写',
+    badge: '必填',
     emoji: '🚫',
-    hint: '点下面的小标签可以快速填入，切勿写自己的真实姓名哦。',
     requiredMsg: '请写下你的绝对雷区（若无忌口可点“暂无特别禁忌”）~',
   },
   {
@@ -181,11 +166,10 @@ const STEPS: readonly StepDef[] = [
     maxLength: 180,
     rows: 5,
     placeholder: '比如冬天工位手冷、最近迷上手冲咖啡、想给书桌添点暖光氛围...',
-    chips: ['冬天手脚冰凉', '最近睡不太好', '工位太单调', '想开始一个新爱好', '刚搬了新家', '在准备考试', '总忘记喝水'],
+    chips: ['冬天手脚冰凉', '最近睡不太好', '工位太单调', '总忘记喝水'],
     title: '最近的小烦恼，或想拥有的小确幸',
-    badge: '必填手写',
+    badge: '必填',
     emoji: '✨',
-    hint: '越具体，AI 推荐的礼物越贴心。',
     requiredMsg: '请写一点最近的小确幸或生活线索，方便 AI 生成灵感~',
   },
   {
@@ -194,11 +178,10 @@ const STEPS: readonly StepDef[] = [
     maxLength: 100,
     rows: 3,
     placeholder: '例如：慢热、咖啡续命、期待一场大雪',
-    chips: ['慢热', '社牛', '宅', '咖啡续命', '爱拍照', '治愈系', '求投喂', '在减脂', '期待下雪', '容易满足'],
-    title: '用 3 个关键词形容最近的自己',
-    badge: '最后一题',
+    chips: ['慢热', '宅', '咖啡续命', '治愈系', '容易满足'],
+    title: '用几个关键词形容最近的自己',
+    badge: '必填',
     emoji: '❄️',
-    hint: '让 AI 捕捉你的圣诞人设气质。',
     requiredMsg: '请用几个关键词形容最近的自己~',
   },
 ];
@@ -281,7 +264,7 @@ export default function WishlistPage() {
     };
   }, [router]);
 
-  const toggleMulti = (field: MultiField, value: string, max: number) => {
+  const toggleMulti = (field: MultiField, value: string) => {
     setError('');
     const current = form[field] as string[];
     if (current.includes(value)) {
@@ -296,10 +279,6 @@ export default function WishlistPage() {
       return;
     }
     const base = current.filter((item) => !EXCLUSIVE_OPTIONS.includes(item));
-    if (base.length >= max) {
-      setError(`这一题最多选 ${max} 项，先取消一个再选吧~`);
-      return;
-    }
     setForm((prev) => ({ ...prev, [field]: [...base, value] }) as QuestionnaireAnswers);
   };
 
@@ -397,8 +376,11 @@ export default function WishlistPage() {
   const renderStepBody = (def: StepDef) => {
     if (def.kind === 'multi') {
       const selectedList = form[def.field] as string[];
+      const showInterestDetail =
+        def.field === 'interest_tags' &&
+        (selectedList.length > 0 || form.interest_detail.trim().length > 0);
       return (
-        <div>
+        <div className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {def.options.map((opt) => {
               const selected = selectedList.includes(opt);
@@ -409,7 +391,7 @@ export default function WishlistPage() {
                   type="button"
                   disabled={readOnly}
                   whileTap={{ scale: 0.93 }}
-                  onClick={() => toggleMulti(def.field, opt, def.max)}
+                  onClick={() => toggleMulti(def.field, opt)}
                   className={`${CHIP_BASE} inline-flex items-center gap-1.5 ${
                     selected ? TONE_SELECTED[def.tone] : CHIP_IDLE
                   }`}
@@ -429,10 +411,33 @@ export default function WishlistPage() {
               );
             })}
           </div>
-          <p className="mt-3 text-right text-[11px] font-bold text-ink-soft">
-            已选 {selectedList.length}/{def.max}
-            {def.min === 0 ? ' · 可跳过' : ''}
-          </p>
+
+          <AnimatePresence>
+            {showInterestDetail && (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+                className="border-t border-dashed border-snow-mist pt-3"
+              >
+                <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-ink-soft">
+                  <span>补充聊聊这些兴趣（选填）</span>
+                  <span>{form.interest_detail.length}/180</span>
+                </div>
+                <textarea
+                  id="interest_detail"
+                  rows={3}
+                  maxLength={180}
+                  disabled={readOnly}
+                  value={form.interest_detail}
+                  onChange={(e) => setForm((p) => ({ ...p, interest_detail: e.target.value }))}
+                  placeholder="比如在追的剧/番、常玩的游戏、偏爱的品牌或风格，自由发挥..."
+                  className="journal-lined w-full rounded-2xl border-2 border-snow-mist px-3.5 py-2 text-base text-ink-navy placeholder:text-sm placeholder:text-ink-soft/60 focus:border-holly-green focus:outline-none disabled:opacity-70"
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       );
     }
@@ -521,14 +526,9 @@ export default function WishlistPage() {
         {/* Sleigh Progress Track Card */}
         <StampCard className="py-4">
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <p className="font-journal text-sm font-extrabold text-ink-navy">
-                第 {step + 1} / {TOTAL_STEPS} 张许愿卡
-              </p>
-              <p className="text-[11px] font-medium text-ink-soft">
-                AI 会帮你抹去口癖，只给送礼人看匿名档案
-              </p>
-            </div>
+            <p className="font-journal text-sm font-extrabold text-ink-navy">
+              第 {step + 1} / {TOTAL_STEPS} 题
+            </p>
             <span
               className={`shrink-0 rounded-full px-3 py-1 text-xs font-extrabold ${
                 readOnly ? 'bg-santa-red-soft text-santa-red' : 'bg-holly-soft text-holly-deep'
@@ -606,7 +606,6 @@ export default function WishlistPage() {
                     <h2 className="mt-1.5 font-journal text-lg font-extrabold text-ink-navy">
                       {current.title}
                     </h2>
-                    <p className="mt-0.5 text-[12px] font-medium text-ink-soft">{current.hint}</p>
                   </div>
                   <span className="text-2xl">{current.emoji}</span>
                 </div>
@@ -643,15 +642,15 @@ export default function WishlistPage() {
 
           {step < TOTAL_STEPS - 1 ? (
             <WaxSealButton type="button" onClick={handleNext} variant="gold">
-              下一张许愿卡 ({step + 2}/{TOTAL_STEPS}) ›
+              下一题 ›
             </WaxSealButton>
           ) : !readOnly ? (
             <WaxSealButton type="submit" loading={submitting} variant="red">
               {submitting
-                ? '圣诞邮差正在手绘匿名档案...'
+                ? '正在生成匿名档案...'
                 : meta.submitted
-                  ? `更新并重新生成档案（余 ${meta.remainingEdits} 次）`
-                  : '📮 封口投递我的圣诞许愿卡'}
+                  ? '更新许愿卡'
+                  : '📮 寄出许愿卡'}
             </WaxSealButton>
           ) : (
             <div className="flex-1 rounded-2xl bg-white/90 py-3.5 text-center text-xs font-bold text-ink-soft shadow-jelly-sm">

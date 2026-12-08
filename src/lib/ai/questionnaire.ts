@@ -125,22 +125,23 @@ const toArray = (value: unknown) => {
 export const questionnaireSchema = z.object({
   gift_vibe: z
     .array(z.enum(GIFT_VIBE_OPTIONS))
-    .min(1, 'Q1 请至少选择 1 项礼物感觉')
-    .max(3, 'Q1 最多选择 3 项'),
+    .min(1, 'Q1 请至少选择 1 项礼物感觉'),
   daily_scenes: z
     .array(z.enum(DAILY_SCENES_OPTIONS))
-    .min(1, 'Q2 请至少选择 1 项日常场景')
-    .max(3, 'Q2 最多选择 3 项'),
+    .min(1, 'Q2 请至少选择 1 项日常场景'),
   interest_tags: z
     .array(z.enum(INTEREST_OPTIONS))
-    .max(4, 'Q3 最多选择 4 项兴趣')
     .default([]),
+  interest_detail: z
+    .string()
+    .trim()
+    .max(180, '兴趣细节请控制在 180 字以内')
+    .default(''),
   aesthetic_style: z.enum(AESTHETIC_STYLE_OPTIONS, {
     errorMap: () => ({ message: 'Q4 请选择你的审美画风' }),
   }),
   color_prefs: z
     .array(z.enum(COLOR_PREF_OPTIONS))
-    .max(3, 'Q5 最多选择 3 种颜色')
     .default([]),
   // 旧版为单选字符串，读取时自动包装为数组
   scent_food_pref: z.preprocess(
@@ -149,12 +150,11 @@ export const questionnaireSchema = z.object({
       .array(z.enum(SCENT_FOOD_PREF_OPTIONS), {
         errorMap: () => ({ message: 'Q6 请选择香氛和吃喝偏好' }),
       })
-      .min(1, 'Q6 请至少选择 1 项香氛和吃喝偏好')
-      .max(3, 'Q6 最多选择 3 项'),
+      .min(1, 'Q6 请至少选择 1 项香氛和吃喝偏好'),
   ),
   size_avoid_tags: z
     .array(z.enum(SIZE_AVOID_OPTIONS))
-    .max(4, 'Q7 最多选择 4 项避开形态'),
+    .default([]),
   absolute_taboos: z
     .string()
     .trim()

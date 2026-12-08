@@ -31,6 +31,7 @@ const ANSWERS: QuestionnaireAnswers = {
   gift_vibe: ['实用日常', '居家氛围'],
   daily_scenes: ['宅家追剧打游戏', '阅读手作画画'],
   interest_tags: ['文具手账'],
+  interest_detail: '',
   aesthetic_style: '暖系复古可爱',
   color_prefs: [],
   scent_food_pref: ['喜欢香薰与护手霜'],

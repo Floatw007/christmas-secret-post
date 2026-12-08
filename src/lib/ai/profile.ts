@@ -95,7 +95,7 @@ export function buildProfilePromptMessages(
     '1. 绝对匿名与中性称呼：严禁出现任何人名、英文名、微信号、公司/学校/地名、具体职业头衔或原句照抄；抹除个人口癖，统一改写为温暖轻盈的第三人称档案口吻；严禁猜测或暗示性别，全文统一使用「TA」或「这位朋友」，绝不出现「他」「她」「男生」「女生」「小姐姐」「小哥哥」等性别代词或称谓。',
     '2. 精准避雷：严格合并 Q6/Q7/Q8 的忌口、过敏、香味敏感与避开形态，绝不能推荐与禁忌冲突的礼物；若偏好与禁忌矛盾，一律以避雷优先。',
     `3. 预算对齐：参考聚会礼物预算区间「${budgetHint}」，所有礼物建议必须贴合该区间且具体可购买（避免空泛大类）。`,
-    '4. 个性化：综合兴趣、审美画风与喜欢的颜色给出建议，4 条礼物尽量覆盖不同 tag，并至少有 1 条直接回应 Q9 的小烦恼或小确幸。',
+    '4. 个性化：综合兴趣及补充细节、审美画风与喜欢的颜色给出建议，4 条礼物尽量覆盖不同 tag，并至少有 1 条直接回应 Q9 的小烦恼或小确幸。',
     '5. 仅输出合法 JSON 对象，不要附加任何说明文字或 Markdown 解释。JSON 字段要求：',
     '{',
     '  "persona_title": "6~12字可爱冬日称号",',
@@ -112,11 +112,14 @@ export function buildProfilePromptMessages(
   const listOrNone = (items: readonly string[], fallback: string) =>
     items.length ? items.join('、') : fallback;
 
+  const interestDetail = answers.interest_detail?.trim();
+
   const userPrompt = [
     '请根据以下圣诞许愿问卷生成 JSON 档案：',
     `- Q1 喜欢的礼物感觉：${answers.gift_vibe.join('、')}`,
     `- Q2 最近常出现的生活场景：${answers.daily_scenes.join('、')}`,
     `- Q3 兴趣小宇宙：${listOrNone(answers.interest_tags, '未填写')}`,
+    interestDetail ? `- Q3 兴趣补充细节：${interestDetail}` : '',
     `- Q4 偏爱的审美画风：${answers.aesthetic_style}`,
     `- Q5 喜欢的颜色：${listOrNone(answers.color_prefs, '没有偏好')}`,
     `- Q6 香氛与入口小食偏好：${answers.scent_food_pref.join('、')}`,
@@ -124,7 +127,9 @@ export function buildProfilePromptMessages(
     `- Q8 绝对雷区/千万别送：${answers.absolute_taboos}`,
     `- Q9 近期小烦恼或小确幸：${answers.recent_wishlist_hint}`,
     `- Q10 3个关键词或一句话形容最近状态：${answers.vibe_keywords}`,
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   return [
     { role: 'system', content: systemPrompt },
